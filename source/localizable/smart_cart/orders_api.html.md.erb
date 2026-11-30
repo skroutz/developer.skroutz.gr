@@ -132,6 +132,9 @@ To accept an order you need to provide the `pickup_location` and the `pickup_win
 > <i class="fa fa-exclamation-triangle"></i>
 > Express orders cannot be accepted via the API. An automated mechanism will handle the order acceptance.
 
+> <i class="fa fa-exclamation-triangle"></i>
+> Fulfilled by Skroutz (FBS) orders cannot be accepted via the API, as Skroutz accepts them automatically. The only exception is FBS orders with a 39a invoice that wait for your validation: accept them with this endpoint, without any params.
+
 The available param values used are provided in `accept_options` when retrieving a single order.
 
 Each entry of `accept_options.pickup_location` lists the pickup windows available for that
