@@ -94,6 +94,10 @@ A **return updated** webhook request (`merchant_return_updated`) is triggered wh
 * The return's **courier tracking IDs become available**.
 * The **deadline of the merchant's review changes**, e.g. it is extended after the merchant contacts
   the customer from the merchant panel. The payload carries the new `review.expires_at`.
+* The **deadline of an item's inspection changes**, e.g. it is
+  [extended](/smart_cart/returns_api#extend-the-inspection-deadline-of-an-item) from the API or the
+  merchant panel, while the item waits for the merchant's report. The payload's item carries the new
+  `inspection.expires_at`.
 * The **check of a service report ends without the inspection's result being applied**, after an
   inspection [submitted with a report to check](/smart_cart/returns_api#when-the-service-report-is-checked).
   The payload's item carries the new `inspection.report_check`.
@@ -140,6 +144,7 @@ Field                  | Shape          | Notes
 `returning_address`    | `{ old, new }` | Same shape as [returning address](#returning-address)
 `courier_tracking_ids` | `{ old, new }` | Only included when a `new` value is actually present
 `review_expires_at`    | `{ old, new }` | The review's deadline, as in [`review.expires_at`](#review)
+`inspection_expires_at` | `{ item, old, new }` | The deadline of an item's inspection, as in [`inspection.expires_at`](#inspection). `item` is the line item's `id`
 `inspection_report_check` | `{ item, old, new }` | The [report check](#report-check) of an item's inspection ended without the result being applied. `item` is the line item's `id`; `old` and `new` are `report_check.state` values
 
 ## Payload Examples
@@ -429,7 +434,11 @@ The `handle_options` are shortened here; they are the same as in Example 1.
             { "option": "no_warranty_repairable", "service_report_file_required": true, "in_stock_required": false },
             { "option": "no_warranty_unrepairable", "service_report_file_required": true, "in_stock_required": false },
             { "option": "unconfirmed", "service_report_file_required": true, "in_stock_required": false }
-          ]
+          ],
+          "extension": {
+            "max_expires_at": "2026-09-11",
+            "reasons": ["service_abroad", "service_center_delay", "replacement_part_delay", "other"]
+          }
         }
       }
     ]
@@ -483,6 +492,51 @@ was applied: the item still waits for its inspection, with another report.
   },
   "changes": {
     "inspection_report_check": { "item": "gY6oNzr8jp", "old": "checking", "new": "invalid" }
+  }
+}
+~~~
+
+#### Example 9 (return updated - inspection deadline extended)
+
+The item's inspection deadline was extended, so its `inspection` no longer carries an `extension`.
+
+~~~ json
+{
+  "event_type": "merchant_return_updated",
+  "event_time": "2026-08-31T10:15:22Z",
+  "return": {
+    "return_code": "R-111111-1111111",
+    "state": "pending_service_inspection",
+    "order_code": "48213907",
+    "created_at": "2026-08-18T09:12:03Z",
+    "return_line_items": [
+      {
+        "id": "gY6oNzr8jp",
+        "ean": "1234567890123",
+        "product_name": "Apple iPad 10.9 64GB",
+        "returning_quantity": 1,
+        "return_reason": "faulty",
+        "requested_compensation": "repair",
+        "user_comment": "The tablet does not charge.",
+        "inspection": {
+          "expires_at": "2026-09-09T23:59:59+03:00",
+          "options": [
+            { "option": "under_warranty_repairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "under_warranty_unrepairable", "service_report_file_required": false, "in_stock_required": true },
+            { "option": "no_warranty_repairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "no_warranty_unrepairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "unconfirmed", "service_report_file_required": true, "in_stock_required": false }
+          ]
+        }
+      }
+    ]
+  },
+  "changes": {
+    "inspection_expires_at": {
+      "item": "gY6oNzr8jp",
+      "old": "2026-09-04T23:59:59+03:00",
+      "new": "2026-09-09T23:59:59+03:00"
+    }
   }
 }
 ~~~

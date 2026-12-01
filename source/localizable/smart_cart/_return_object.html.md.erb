@@ -84,6 +84,7 @@ Name                                   | Type    | Description
 -------------------------------------- | ------- | -----------
 `inspection.expires_at`                | Date String in ISO 8601 format | Until when the merchant can [submit the inspection](/smart_cart/returns_api#submit-the-service-inspection-of-an-item)
 `inspection.options`                   | Array   | The [inspection options](#inspection-options) the merchant can submit for this item
+`inspection.extension`                 | Object  | (Optional) The [inspection extension](#inspection-extension): how far the merchant can [extend the deadline](/smart_cart/returns_api#extend-the-inspection-deadline-of-an-item). Present while it can still be extended
 `inspection.report_check`              | Object  | (Optional) The [report check](#report-check): where the check of the item's service report stands. Present while Skroutz checks the service reports of this item
 
 #### Inspection options
@@ -108,6 +109,25 @@ The options that favour the customer, a replacement or a refund under warranty
 `service_report_file_required` is `false`. You may still send one: while the
 [report check](#report-check) is on, it is checked first. The other options require it. Always read
 `service_report_file_required` rather than relying on the option's name.
+
+#### Inspection extension
+
+The merchant can [extend the deadline](/smart_cart/returns_api#extend-the-inspection-deadline-of-an-item)
+of an item's inspection once, e.g. while the service center is late. While they can, the item's
+`inspection` carries `extension`. It is omitted once the deadline is extended, from the API or the
+merchant panel, or when it can no longer be.
+
+Name             | Type             | Example | Description
+---------------- | ---------------- | ------- | -----------
+`max_expires_at` | Date String in format<br> `YYYY-MM-DD` | `"2026-09-11"` | The latest date the deadline can move to
+`reasons`        | Array of Strings | `["service_abroad", "service_center_delay", "replacement_part_delay", "other"]` | The values to send as `extension_reason`
+
+Reason | Meaning
+------ | -------
+`service_abroad` | The product was sent to a service center abroad
+`service_center_delay` | The service center is late
+`replacement_part_delay` | A replacement part is late
+`other` | Any other reason, explained in a comment to the customer
 
 #### Report check
 
