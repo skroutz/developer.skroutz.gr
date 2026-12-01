@@ -434,6 +434,134 @@ Status | Code | When
   ]
 }', 'javascript' %>
 
+### Extend the inspection deadline of an item
+
+When the inspection of an item takes longer, e.g. the service center is late, the merchant can
+move its deadline once, as in the merchant's panel. While they can, the item's
+[`inspection`](#inspection) carries an [`extension`](#inspection-extension) with the latest date and
+the reasons it takes. The response is the updated return.
+
+<pre class="terminal">
+  POST /merchants/ecommerce/returns/:return_code/extend_inspection
+</pre>
+
+Param               | Type   | Description
+------------------- | ------ | -----------
+`item`              | String | The `id` of the line item
+`expires_at`        | String | The new deadline, as `YYYY-MM-DD`, after the current `inspection.expires_at`
+`extension_reason`  | String | One of the item's `inspection.extension.reasons`
+`extension_comment` | String | Required for the `other` reason, up to 1000 characters. The customer sees it
+
+The deadline is extended once in total: whoever extends it, from the API, the merchant's panel or
+Skroutz support, it cannot be extended again. The new deadline is the end of the `expires_at` day.
+A day that is not a working day moves to the next working day, and a day after
+`inspection.extension.max_expires_at` moves back to it. The customer sees the new date and the
+reason, and the item's `inspection.expires_at` holds the new deadline, without an `extension`.
+
+The deadline can be extended only while the item waits for the merchant's report: not once Skroutz
+handles its inspection, after its deadline passes, or when it can no longer be. Then the item's
+`inspection` carries no `extension`.
+
+Skroutz sends a [return updated](/smart_cart/returns_webhook#return-updated) webhook, with the old and
+the new deadline in `changes.inspection_expires_at`.
+
+#### Example
+
+<pre class="terminal">
+curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-111111-1111111/extend_inspection \
+  -H 'Accept: application/vnd.<%= settings.site_name %>+json; version=3.0' \
+  -H 'Content-Type: application/json; charset=utf-8' \
+  -H 'Authorization: Bearer your_access_token_here' \
+  -d '{
+    "item": "gY6oNzr8jp",
+    "expires_at": "2026-09-09",
+    "extension_reason": "replacement_part_delay"
+  }'
+</pre>
+
+#### Example: another reason, with a comment
+
+<pre class="terminal">
+curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-111111-1111111/extend_inspection \
+  -H 'Accept: application/vnd.<%= settings.site_name %>+json; version=3.0' \
+  -H 'Content-Type: application/json; charset=utf-8' \
+  -H 'Authorization: Bearer your_access_token_here' \
+  -d '{
+    "item": "gY6oNzr8jp",
+    "expires_at": "2026-09-09",
+    "extension_reason": "other",
+    "extension_comment": "The service center of the manufacturer is closed for inventory until the 8th."
+  }'
+</pre>
+
+#### Response
+
+<%= render_code '{
+  "return": {
+    "return_code": "R-111111-1111111",
+    "state": "pending_service_inspection",
+    "order_code": "48213907",
+    "created_at": "2026-08-18T09:12:03Z",
+    "return_line_items": [
+      {
+        "id": "gY6oNzr8jp",
+        "ean": "1234567890123",
+        "product_name": "Apple iPad 10.9 64GB",
+        "returning_quantity": 1,
+        "return_reason": "faulty",
+        "requested_compensation": "repair",
+        "user_comment": "The tablet does not charge.",
+        "inspection": {
+          "expires_at": "2026-09-09T23:59:59+03:00",
+          "options": [
+            { "option": "under_warranty_repairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "under_warranty_unrepairable", "service_report_file_required": false, "in_stock_required": true },
+            { "option": "no_warranty_repairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "no_warranty_unrepairable", "service_report_file_required": true, "in_stock_required": false },
+            { "option": "unconfirmed", "service_report_file_required": true, "in_stock_required": false }
+          ]
+        }
+      }
+    ]
+  }
+}', 'javascript' %>
+
+#### Extension errors
+
+Each problem is listed under the param it is about, so one response can carry several.
+
+Status | Code | When
+------ | ---- | ----
+`400`  | `ParameterMissing` | `item` is missing
+`404`  | `return_error` | The return does not exist or does not belong to your shop
+`422`  | `item` | The return has no such item
+`422`  | `inspection_state` | `The item is not waiting for your inspection`: it has none, or it was already submitted
+`422`  | `inspection_state` | `Skroutz handles the inspection of this item`
+`422`  | `inspection_state` | `The inspection deadline of this item has already been extended`
+`422`  | `inspection_state` | `The inspection deadline of this item has passed`
+`422`  | `inspection_state` | `The inspection deadline of this item can no longer be extended`
+`422`  | `expires_at` | Missing, not a `YYYY-MM-DD` date, or not after the current deadline
+`422`  | `extension_reason` | Missing, or not one of `inspection.extension.reasons`
+`422`  | `extension_comment` | Missing for the `other` reason, or longer than 1000 characters
+`422`  | `return_error` | `The inspection deadline could not be extended`: an unexpected error. Try again later
+
+<%= render_code '{
+  "errors": [
+    {
+      "code": "expires_at",
+      "messages": [
+        "must be after the current deadline"
+      ]
+    },
+    {
+      "code": "extension_reason",
+      "messages": [
+        "must be one of service_abroad, service_center_delay, replacement_part_delay, other"
+      ]
+    }
+  ]
+}', 'javascript' %>
+
 ### Watch a customer video
 
 The `url` and `thumbnail_url` of a line item's [`user_videos`](#user-videos) point to the
@@ -511,10 +639,13 @@ carries an `inspection`.
 <pre class="terminal">
   GET /merchants/ecommerce/returns/DEMO-RETURN-INSPECTION
   POST /merchants/ecommerce/returns/DEMO-RETURN-INSPECTION/service_inspection
+  POST /merchants/ecommerce/returns/DEMO-RETURN-INSPECTION/extend_inspection
 </pre>
 
 Submitting any of its item's `inspection.options` answers `200` with the same return, unchanged. The
-files are not stored, and its `inspection` has no `report_check`.
+files are not stored, and its `inspection` has no `report_check`. Extending its item's deadline answers
+`200` with the same return, unchanged, whatever the date and reason: its `inspection` keeps its
+`extension`.
 
 <%= render_recording :merchants_ecommerce_returns_demo_return_inspection %>
 

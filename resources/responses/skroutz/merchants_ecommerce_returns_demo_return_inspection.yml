@@ -83,7 +83,16 @@
               "service_report_file_required": true,
               "in_stock_required": false
             }
-          ]
+          ],
+          "extension": {
+            "max_expires_at": "2026-01-16",
+            "reasons": [
+              "service_abroad",
+              "service_center_delay",
+              "replacement_part_delay",
+              "other"
+            ]
+          }
         }
       }
     ]
