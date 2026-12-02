@@ -101,6 +101,10 @@ A **return updated** webhook request (`merchant_return_updated`) is triggered wh
 * The **check of a service report ends without the inspection's result being applied**, after an
   inspection [submitted with a report to check](/smart_cart/returns_api#when-the-service-report-is-checked).
   The payload's item carries the new `inspection.report_check`.
+* The **customer replies to a paid repair offer**
+  [made with an item's inspection](/smart_cart/returns_api#offer-a-paid-repair-and-send-the-product-back).
+  The payload's item carries a `paid_repair_offer` whose `state` is `replied`, so the merchant can
+  send the product back.
 
 While a return waits for the merchant's review, its payload carries the [`review`](#review) and the
 [`handle_options`](#handle-options) to [handle it](/smart_cart/returns_api#handle-a-return-waiting-for-review)
@@ -146,6 +150,7 @@ Field                  | Shape          | Notes
 `review_expires_at`    | `{ old, new }` | The review's deadline, as in [`review.expires_at`](#review)
 `inspection_expires_at` | `{ item, old, new }` | The deadline of an item's inspection, as in [`inspection.expires_at`](#inspection). `item` is the line item's `id`
 `inspection_report_check` | `{ item, old, new }` | The [report check](#report-check) of an item's inspection ended without the result being applied. `item` is the line item's `id`; `old` and `new` are `report_check.state` values
+`paid_repair_offer` | `{ item, old, new }` | The customer replied to an item's [paid repair offer](#paid-repair-offer). `item` is the line item's `id`; `old` is `awaiting_reply` and `new` is `replied`, the `paid_repair_offer.state` values
 
 ## Payload Examples
 
@@ -536,6 +541,46 @@ The item's inspection deadline was extended, so its `inspection` no longer carri
       "item": "gY6oNzr8jp",
       "old": "2026-09-04T23:59:59+03:00",
       "new": "2026-09-09T23:59:59+03:00"
+    }
+  }
+}
+~~~
+
+#### Example 10 (return updated - the customer replied to a paid repair offer)
+
+The customer answered the merchant's paid repair offer, so the product can be sent back. The return's
+state does not change.
+
+~~~ json
+{
+  "event_type": "merchant_return_updated",
+  "event_time": "2026-08-24T08:41:07Z",
+  "return": {
+    "return_code": "R-111111-1111111",
+    "state": "pending_service_inspection",
+    "order_code": "48213907",
+    "created_at": "2026-08-18T09:12:03Z",
+    "return_line_items": [
+      {
+        "id": "gY6oNzr8jp",
+        "ean": "1234567890123",
+        "product_name": "Apple iPad 10.9 64GB",
+        "returning_quantity": 1,
+        "return_reason": "faulty",
+        "requested_compensation": "repair",
+        "user_comment": "The tablet does not charge.",
+        "paid_repair_offer": {
+          "state": "replied",
+          "reply_due_at": "2026-08-25T23:59:59+03:00"
+        }
+      }
+    ]
+  },
+  "changes": {
+    "paid_repair_offer": {
+      "item": "gY6oNzr8jp",
+      "old": "awaiting_reply",
+      "new": "replied"
     }
   }
 }
