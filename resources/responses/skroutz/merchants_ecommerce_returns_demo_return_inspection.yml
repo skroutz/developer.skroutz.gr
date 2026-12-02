@@ -71,7 +71,8 @@
             {
               "option": "no_warranty_repairable",
               "service_report_file_required": true,
-              "in_stock_required": false
+              "in_stock_required": false,
+              "paid_repair_offer_available": true
             },
             {
               "option": "no_warranty_unrepairable",

@@ -266,7 +266,8 @@ Param                      | Type    | Description
 `option`                   | String  | One of the item's `inspection.options`
 `service_report_file`      | File    | The service report, required when the option's `service_report_file_required` is `true`. PNG, JPEG, JPG or PDF, up to 7 MB
 `in_stock`                 | Boolean | `true` or `false`: whether you can send the customer a replacement. Required when the option's `in_stock_required` is `true`
-`comment`                  | String  | Optional, a comment to the customer, up to 400 characters
+`comment`                  | String  | Optional, a comment to the customer, up to 400 characters. Required with `paid_repair_offer`, as the offer's message
+`paid_repair_offer`        | Boolean | Optional, `true` or `false`. With the `no_warranty_repairable` option only: `true` sends the `comment` to the customer as your [paid repair offer](#offer-a-paid-repair-and-send-the-product-back). Left out or `false`, the result goes to Skroutz support, as before
 `additional_attachments[]` | File    | Optional, up to 5 files for the customer, each PNG, JPEG, JPG or PDF, up to 7 MB. Send the param once per file, with `[]`
 
 The request answers `200` with the updated return once the result is applied. Once submitted, the
@@ -307,6 +308,23 @@ curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-11
   -F 'item=gY6oNzr8jp' \
   -F 'option=under_warranty_unrepairable' \
   -F 'in_stock=false'
+</pre>
+
+#### Example: a paid repair, offered to the customer
+
+The item's `no_warranty_repairable` option says `paid_repair_offer_available: true`, so this request
+sends the customer the comment as the store's offer. See
+[Offer a paid repair and send the product back](#offer-a-paid-repair-and-send-the-product-back).
+
+<pre class="terminal">
+curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-111111-1111111/service_inspection \
+  -H 'Accept: application/vnd.<%= settings.site_name %>+json; version=3.0' \
+  -H 'Authorization: Bearer your_access_token_here' \
+  -F 'item=gY6oNzr8jp' \
+  -F 'option=no_warranty_repairable' \
+  -F 'paid_repair_offer=true' \
+  -F 'service_report_file=@service_report.pdf' \
+  -F 'comment=The charging port is damaged by liquid, which the warranty does not cover. The repair costs 85 € and takes 10 working days.'
 </pre>
 
 #### Response
@@ -419,6 +437,8 @@ Status | Code | When
 `422`  | `inspection_state` | The item is not waiting for your inspection: it has none, it was already submitted, or Skroutz handles it
 `422`  | `inspection_state` | A report of the item is being checked
 `422`  | `option` | The item does not offer this option
+`422`  | `paid_repair_offer` | Not `true` or `false`; or `true` with another option than `no_warranty_repairable`, or for an item whose `no_warranty_repairable` option does not say `paid_repair_offer_available: true`
+`422`  | `comment` | `paid_repair_offer` is `true` and no comment was sent
 `422`  | `service_report_file` | While the report is checked: no report was sent, with an option that requires one or while the item holds a report; the report sent was already found invalid; or the item takes no other report
 `422`  | The param's name, e.g. `in_stock`, `service_report_file`, `additional_attachments` | The param is missing or invalid
 `429`  |  | More than 30 requests with a report in 10 minutes
@@ -562,6 +582,118 @@ Status | Code | When
   ]
 }', 'javascript' %>
 
+### Offer a paid repair and send the product back
+
+When the inspection finds a fault the warranty does not cover, the merchant can offer the customer to
+repair the product at the customer's cost, as in the merchant's panel. The offer is made with the
+item's inspection, and the product stays at the store until the merchant sends it back, repaired or
+not.
+
+1. **Check that the item takes an offer.** Its `no_warranty_repairable`
+   [inspection option](#inspection-options) says `paid_repair_offer_available: true`.
+2. **Make the offer.** [Submit the inspection](#submit-the-service-inspection-of-an-item) with
+   `option=no_warranty_repairable`, `paid_repair_offer=true` and a `comment`. The comment is the
+   offer's message: it starts a conversation with the customer, so say what the repair costs and how
+   long it takes. Like every message a shop sends a customer, it is reviewed before the customer
+   sees it.
+   While the service report is [checked first](#when-the-service-report-is-checked), the request
+   answers `202` and the offer is made once the check ends.
+3. **Wait for the customer's reply.** The return stays in `pending_service_inspection`. Its item no
+   longer carries an `inspection`, and carries a [`paid_repair_offer`](#paid-repair-offer) with
+   `state: "awaiting_reply"` and the `reply_due_at` deadline. When the customer replies, Skroutz sends
+   a [return updated](/smart_cart/returns_webhook#return-updated) webhook with
+   `changes.paid_repair_offer`, and the item's `paid_repair_offer.state` reads `replied`. The reply is
+   free text in the conversation, which you read in the merchant's panel: it may accept the repair or
+   decline it.
+4. **Send the product back.** Once the customer replied, send the item with `repaired: true` after
+   the repair, or `repaired: false` when the customer declined it.
+
+An offer the customer has not answered by `reply_due_at` expires: the product goes back unrepaired
+by itself, and the return's state change tells you so.
+
+When the message does not pass its review, or Skroutz support takes the item over, the offer ends
+and support settles the return: the item no longer carries a `paid_repair_offer`, and `ship_back`
+answers `422`.
+
+Without `paid_repair_offer`, or with `false`, a `no_warranty_repairable` result goes to Skroutz
+support with its comment, as it always did.
+
+<pre class="terminal">
+  POST /merchants/ecommerce/returns/:return_code/ship_back
+</pre>
+
+Param      | Type    | Description
+---------- | ------- | -----------
+`item`     | String  | The `id` of the line item
+`repaired` | Boolean | `true` when the product was repaired, `false` when it goes back as it came
+`note`     | String  | Optional, a note to the customer, up to 1000 characters. It is posted in the offer's conversation
+
+The request answers `200` with the updated return. A return order ships the product from the store to
+the customer, the item no longer carries a `paid_repair_offer`, and the return leaves
+`pending_service_inspection` (e.g. to `returned`), which sends a
+[return updated](/smart_cart/returns_webhook#return-updated) webhook. Nothing is sent back when the
+request fails: the item is sent back with its note, or not at all.
+
+#### Example: the product was repaired
+
+<pre class="terminal">
+curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-111111-1111111/ship_back \
+  -H 'Accept: application/vnd.<%= settings.site_name %>+json; version=3.0' \
+  -H 'Authorization: Bearer your_access_token_here' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "item": "gY6oNzr8jp",
+    "repaired": true,
+    "note": "The charging port was replaced. Your tablet is on its way."
+  }'
+</pre>
+
+#### Response
+
+<%= render_code '{
+  "return": {
+    "return_code": "R-111111-1111111",
+    "state": "returned",
+    "order_code": "48213907",
+    "created_at": "2026-08-18T09:12:03Z",
+    "return_line_items": [
+      {
+        "id": "gY6oNzr8jp",
+        "ean": "1234567890123",
+        "product_name": "Apple iPad 10.9 64GB",
+        "returning_quantity": 1,
+        "return_reason": "faulty",
+        "requested_compensation": "repair",
+        "user_comment": "The tablet does not charge."
+      }
+    ]
+  }
+}', 'javascript' %>
+
+#### Ship back errors
+
+Status | Code | When
+------ | ---- | ----
+`400`  | `ParameterMissing` | `item` or `repaired` is missing
+`404`  | `return_error` | The return does not exist or does not belong to your shop
+`422`  | `item` | The return has no such item
+`422`  | `repaired` | Not `true` or `false`
+`422`  | `note` | Not a string, or longer than 1000 characters
+`422`  | `paid_repair_offer_state` | `The customer has not replied to your paid repair offer yet`
+`422`  | `paid_repair_offer_state` | `The item is not waiting to be sent back`: it has no paid repair offer, it was already sent back, the offer expired, or Skroutz handles it
+`422`  | `return_error` | `The item could not be sent back`: an unexpected error, and nothing was sent back. Try again later
+
+<%= render_code '{
+  "errors": [
+    {
+      "code": "paid_repair_offer_state",
+      "messages": [
+        "The customer has not replied to your paid repair offer yet"
+      ]
+    }
+  ]
+}', 'javascript' %>
+
 ### Watch a customer video
 
 The `url` and `thumbnail_url` of a line item's [`user_videos`](#user-videos) point to the
@@ -643,7 +775,9 @@ carries an `inspection`.
 </pre>
 
 Submitting any of its item's `inspection.options` answers `200` with the same return, unchanged. The
-files are not stored, and its `inspection` has no `report_check`. Extending its item's deadline answers
+files are not stored, and its `inspection` has no `report_check`. Its `no_warranty_repairable` option
+says `paid_repair_offer_available: true`, so it takes `paid_repair_offer` too, and makes no offer:
+`ship_back` answers `422` for it. Extending its item's deadline answers
 `200` with the same return, unchanged, whatever the date and reason: its `inspection` keeps its
 `extension`.
 
