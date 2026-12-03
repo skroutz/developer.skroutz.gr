@@ -1167,6 +1167,16 @@ A new order for a cargo fast pickup. Trying to accept it would return an error.
 
 <%= render_recording :merchants_ecommerce_orders_demo_cargo_fast_pickup %>
 
+#### DEMO-PREORDER
+
+An accepted preorder that has no courier voucher yet. [Request the voucher for a preorder](#request-the-voucher-for-a-preorder-early-dispatch) to dispatch it early.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/orders/DEMO-PREORDER
+</pre>
+
+<%= render_recording :merchants_ecommerce_orders_demo_preorder %>
+
 #### DEMO-FEES
 
 An open order that includes a fee breakdown (handling fee, Skroutz loyalty points discount, installments fee and plus user fee).
