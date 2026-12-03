@@ -229,7 +229,7 @@ curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-11
 Status | Code | When
 ------ | ---- | ----
 `404`  | `return_error` | The return does not exist or does not belong to your shop
-`422`  | `return_state` | `The return is not on its way back to you`: it is still waiting for your review, it was resolved without sending anything back, or it is a [demo return](#test-requests-sandbox)
+`422`  | `return_state` | `The return is not on its way back to you`: it is still waiting for your review, it was resolved without sending anything back, or it is a [demo return](#test-requests-sandbox) other than `DEMO-RETURN-RETURNING`
 `422`  | `return_state` | `The return has not been picked up from the customer yet`
 `422`  | `return_state` | `The return is already delivered`
 `422`  | `return_state` | `The return cannot be marked as delivered`: for any other reason, e.g. it goes to a Fulfilled by Skroutz warehouse
@@ -734,10 +734,10 @@ you will get a `404` HTTP status code (Not Found):
 
 ## Test requests (sandbox)
 
-The following d​emo return code​ is available on production for testing reasons.
+The following demo return codes are available on production for testing reasons.
 
-> It is safe to issue requests for the following demo return code multiple times for testing,
-> since it does not reference any real data.
+> It is safe to issue requests for the following demo return codes multiple times for testing,
+> since they do not reference any real data.
 
 #### DEMO-RETURN
 
@@ -777,11 +777,51 @@ carries an `inspection`.
 Submitting any of its item's `inspection.options` answers `200` with the same return, unchanged. The
 files are not stored, and its `inspection` has no `report_check`. Its `no_warranty_repairable` option
 says `paid_repair_offer_available: true`, so it takes `paid_repair_offer` too, and makes no offer:
-`ship_back` answers `422` for it. Extending its item's deadline answers
+`ship_back` answers `422` for it (see [DEMO-RETURN-SHIP-BACK](#demo-return-ship-back)). Extending its item's deadline answers
 `200` with the same return, unchanged, whatever the date and reason: its `inspection` keeps its
 `extension`.
 
 <%= render_recording :merchants_ecommerce_returns_demo_return_inspection %>
+
+#### DEMO-RETURN-MISSING-PART
+
+A demo return of a product with a missing part, waiting for the merchant's review. Its `handle_options`
+include `send_missing_part`, with the choices of the part's `delivery`.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/returns/DEMO-RETURN-MISSING-PART
+  POST /merchants/ecommerce/returns/DEMO-RETURN-MISSING-PART/handle
+</pre>
+
+Handling it with any of its `handle_options` answers with the same return, unchanged. For
+`send_missing_part`, the delivery is checked as a real one is, so a pickup location, window, weight or
+number of parcels it does not offer, or a missing field, answers `422` with the same errors. A valid one
+answers `200`, and no delivery is booked.
+
+#### DEMO-RETURN-SHIP-BACK
+
+A demo return of a faulty product whose paid repair offer the customer answered. Its item, `demo-rli-1`,
+carries a `paid_repair_offer` with `state: "replied"`.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/returns/DEMO-RETURN-SHIP-BACK
+  POST /merchants/ecommerce/returns/DEMO-RETURN-SHIP-BACK/ship_back
+</pre>
+
+Sending its item back answers `200` with the same return, unchanged, once `item`, `repaired` and
+`note` are valid. Every other demo return answers `422`.
+
+#### DEMO-RETURN-RETURNING
+
+A demo return on its way back to the shop.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/returns/DEMO-RETURN-RETURNING
+  POST /merchants/ecommerce/returns/DEMO-RETURN-RETURNING/set_delivered
+</pre>
+
+Confirming that it arrived answers `200` with the same return, unchanged. Every other demo return
+answers `422`.
 
 ## Return object attributes appendix
 
