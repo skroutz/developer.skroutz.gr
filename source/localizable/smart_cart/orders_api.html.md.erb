@@ -44,6 +44,8 @@ curl -X GET https://<%= settings.api_domain %>/merchants/ecommerce/orders/191128
   -H 'Authorization: Bearer your_access_token_here'
 </pre>
 
+<%= partial 'partials/postman_collection', locals: { collection: 'skroutz_orders_api', token: 'ecommerce_api_token', sandbox: true, retrieve: 'Retrieve a single order' } %>
+
 ## Endpoints
 
 All endpoints require the order `code` as a URL parameter. This is available in all incoming order

@@ -1,0 +1,768 @@
+{
+  "info": {
+    "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e01",
+    "name": "Skroutz Orders API",
+    "description": "Accept, reject and manage your Skroutz Marketplace (Smart Cart) orders.\n\nDocumentation: https://developer.skroutz.gr/smart_cart/orders_api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `ecommerce_api_token` to the API token you generated in the merchants panel for the Ecommerce API (Orders, Returns and Fulfilled by Skroutz). Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.\n\n**Saved values**\n\nRetrieving an order saves the values the other requests need in the environment, as `order_*` variables: the first pickup location and window and number of parcels of its `accept_options`, its first line item, the first rejection reason that needs no `available_quantity`, the first date of its `reschedule_options` (tomorrow when it lists none) and the first location of its `relocate_options`. A request that needs them retrieves its order first when they are missing or belong to another order. To send other values, change them in the environment after retrieving the order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{ecommerce_api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fills the {{order_*}} values this request uses from its order, with a GET of it,",
+          "// when they are empty or were saved for another order. \"Retrieve a single order\" saves",
+          "// them too. To send other values, change them in the environment after that GET.",
+          "const used = (JSON.stringify(pm.request.toJSON()).match(/\\{\\{order_\\w+\\}\\}/g) || [])",
+          "  .map((name) => name.slice(2, -2))",
+          "  .filter((name) => !name.startsWith(\"order_code\")); // the URL's own order code, not a saved value",
+          "const code = (pm.variables.replaceIn(pm.request.url.getPath()).match(/\\/orders\\/([^\\/?]+)/) || [])[1];",
+          "const missing = () => used.filter((name) => !pm.variables.get(name));",
+          "",
+          "if (/\\/orders\\/(\\/|$)/.test(pm.variables.replaceIn(pm.request.url.getPath()))) {",
+          "  console.warn(\"This request has no order code: set the collection variable in its URL to one of your orders.\");",
+          "}",
+          "",
+          "if (!pm.environment.name) {",
+          "  console.warn(\"Select the Skroutz Merchants API environment, so the order's values are saved between requests.\");",
+          "}",
+          "",
+          "if (used.length && code && (pm.environment.get(\"order_saved_for\") !== code || missing().length)) {",
+          "  pm.sendRequest({",
+          "    url: pm.variables.replaceIn(\"{{base_url}}\") + \"/merchants/ecommerce/orders/\" + code + \"?action_options=1\",",
+          "    method: \"GET\",",
+          "    header: {",
+          "      \"Accept\": \"application/vnd.skroutz+json; version=3.0\",",
+          "      \"Authorization\": pm.variables.replaceIn(\"Bearer {{ecommerce_api_token}}\")",
+          "    }",
+          "  }, (err, res) => {",
+          "    if (err || res.code !== 200) {",
+          "      console.error(\"Could not get order \" + code + \" to fill in \" + used.join(\", \"), err || res.status);",
+          "      return;",
+          "    }",
+          "    const record = (res.json() || {}).order;",
+          "    if (!record) {",
+          "      console.error(\"The response for order \" + code + \" has no order.\");",
+          "      return;",
+          "    }",
+          "    save(record, true);",
+          "    if (missing().length) {",
+          "      console.warn(\"Order \" + code + \" offers nothing for \" + missing().join(\", \") +",
+          "                   \": this request does not apply to it in its current state.\");",
+          "    }",
+          "  });",
+          "}",
+          "",
+          "// Sets each value in the environment, for the next requests, and for this run.",
+          "function store(values) {",
+          "  const saved = {};",
+          "  Object.keys(values).forEach((key) => {",
+          "    const value = values[key] === undefined || values[key] === null ? \"\" : String(values[key]);",
+          "    pm.environment.set(key, value);",
+          "    pm.variables.set(key, value);",
+          "    saved[key] = value;",
+          "  });",
+          "  console.log(\"Saved in the environment:\", saved);",
+          "}",
+          "",
+          "function first(list) {",
+          "  return (list || [])[0];",
+          "}",
+          "",
+          "// complete: the response has the action options, so a missing reschedule date means none is offered.",
+          "function save(order, complete) {",
+          "  const accept = order.accept_options || {};",
+          "  const location = first(accept.pickup_location);",
+          "  const slot = location && first(location.pickup_window);",
+          "  const reasons = (order.reject_options || {}).line_item_rejection_reasons || [];",
+          "  // Rejection reasons are the same for every order, so an order that lists none (e.g. an",
+          "  // accepted one) keeps the reason saved from an earlier one.",
+          "  const reason = reasons.find((r) => !r.requires_available_quantity) ||",
+          "    { id: pm.variables.get(\"order_reject_reason_id\") };",
+          "  const reschedule = first(order.reschedule_options);",
+          "  const relocate = first(order.relocate_options);",
+          "  const lineItem = first(order.line_items);",
+          "  const tomorrow = new Date();",
+          "  tomorrow.setDate(tomorrow.getDate() + 1);",
+          "  const pad = (n) => String(n).padStart(2, \"0\");",
+          "",
+          "  store({",
+          "    order_saved_for: order.code,",
+          "    order_line_item_id: lineItem && lineItem.id,",
+          "    order_pickup_location: location && location.id,",
+          "    order_pickup_window: slot && slot.id,",
+          "    order_number_of_parcels: first(accept.number_of_parcels) || 1,",
+          "    order_reject_reason_id: reason && reason.id,",
+          "    // The first date the order can be rescheduled to, or tomorrow when it lists none.",
+          "    order_reschedule_date: reschedule ? reschedule.date :",
+          "      complete ? tomorrow.getFullYear() + \"-\" + pad(tomorrow.getMonth() + 1) + \"-\" + pad(tomorrow.getDate()) : \"\",",
+          "    order_relocate_location: relocate && relocate.id",
+          "  });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Saves the {{order_*}} values from a successful GET of a order, for the requests that need them.",
+          "if (pm.request.method === \"GET\" && pm.response.code === 200) {",
+          "  let body = null;",
+          "  try {",
+          "    body = pm.response.json();",
+          "  } catch (e) {",
+          "    // Not JSON, e.g. a video redirect.",
+          "  }",
+          "  if (body && body.order) {",
+          "    if (!pm.environment.name) {",
+          "      console.warn(\"No environment is selected, so the order's values are not saved for the next requests: \" +",
+          "                   \"select the Skroutz Merchants API environment.\");",
+          "    }",
+          "    save(body.order, pm.request.url.toString().includes(\"action_options=1\"));",
+          "  }",
+          "}",
+          "",
+          "// Sets each value in the environment, for the next requests, and for this run.",
+          "function store(values) {",
+          "  const saved = {};",
+          "  Object.keys(values).forEach((key) => {",
+          "    const value = values[key] === undefined || values[key] === null ? \"\" : String(values[key]);",
+          "    pm.environment.set(key, value);",
+          "    pm.variables.set(key, value);",
+          "    saved[key] = value;",
+          "  });",
+          "  console.log(\"Saved in the environment:\", saved);",
+          "}",
+          "",
+          "function first(list) {",
+          "  return (list || [])[0];",
+          "}",
+          "",
+          "// complete: the response has the action options, so a missing reschedule date means none is offered.",
+          "function save(order, complete) {",
+          "  const accept = order.accept_options || {};",
+          "  const location = first(accept.pickup_location);",
+          "  const slot = location && first(location.pickup_window);",
+          "  const reasons = (order.reject_options || {}).line_item_rejection_reasons || [];",
+          "  // Rejection reasons are the same for every order, so an order that lists none (e.g. an",
+          "  // accepted one) keeps the reason saved from an earlier one.",
+          "  const reason = reasons.find((r) => !r.requires_available_quantity) ||",
+          "    { id: pm.variables.get(\"order_reject_reason_id\") };",
+          "  const reschedule = first(order.reschedule_options);",
+          "  const relocate = first(order.relocate_options);",
+          "  const lineItem = first(order.line_items);",
+          "  const tomorrow = new Date();",
+          "  tomorrow.setDate(tomorrow.getDate() + 1);",
+          "  const pad = (n) => String(n).padStart(2, \"0\");",
+          "",
+          "  store({",
+          "    order_saved_for: order.code,",
+          "    order_line_item_id: lineItem && lineItem.id,",
+          "    order_pickup_location: location && location.id,",
+          "    order_pickup_window: slot && slot.id,",
+          "    order_number_of_parcels: first(accept.number_of_parcels) || 1,",
+          "    order_reject_reason_id: reason && reason.id,",
+          "    // The first date the order can be rescheduled to, or tomorrow when it lists none.",
+          "    order_reschedule_date: reschedule ? reschedule.date :",
+          "      complete ? tomorrow.getFullYear() + \"-\" + pad(tomorrow.getMonth() + 1) + \"-\" + pad(tomorrow.getDate()) : \"\",",
+          "    order_relocate_location: relocate && relocate.id",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "order_code_open",
+      "value": "DEMO-OPEN",
+      "type": "string",
+      "description": "A new order that is not accepted yet, and has no courier voucher."
+    },
+    {
+      "key": "order_code_accepted",
+      "value": "DEMO-ACCEPTED",
+      "type": "string",
+      "description": "An already-accepted order that also has a courier voucher. Trying to accept it would return an error."
+    },
+    {
+      "key": "order_code_rejected",
+      "value": "DEMO-REJECTED",
+      "type": "string",
+      "description": "An already-rejected order. Trying to reject it would return an error."
+    },
+    {
+      "key": "order_code_invoice",
+      "value": "DEMO-INVOICE",
+      "type": "string",
+      "description": "A new order, requesting an invoice."
+    },
+    {
+      "key": "order_code_invoice39a",
+      "value": "DEMO-INVOICE39A",
+      "type": "string",
+      "description": "A new order including an item with VAT exclusion based on \"Άρθρο 39α\"."
+    },
+    {
+      "key": "order_code_invoice_vies",
+      "value": "DEMO-INVOICE-VIES",
+      "type": "string",
+      "description": "An open order where a VIES invoice is requested (EU cross-border B2B transaction with VAT exclusion)."
+    },
+    {
+      "key": "order_code_fbs",
+      "value": "DEMO-FBS",
+      "type": "string",
+      "description": "An already-accepted order without a courier voucher that will be fulfilled by Skroutz. Trying to accept it would return an error."
+    },
+    {
+      "key": "order_code_fbs_dispatched",
+      "value": "DEMO-FBS-DISPATCHED",
+      "type": "string",
+      "description": "A dispatched order without a courier voucher that will be fulfilled by Skroutz. Delivery note included."
+    },
+    {
+      "key": "order_code_store_pickup",
+      "value": "DEMO-STORE-PICKUP",
+      "type": "string",
+      "description": "An open order without a courier or courier voucher that will be picked up by the user at the store."
+    },
+    {
+      "key": "order_code_cargo_fast_pickup",
+      "value": "DEMO-CARGO-FAST-PICKUP",
+      "type": "string",
+      "description": "A new order for a cargo fast pickup. Trying to accept it would return an error."
+    },
+    {
+      "key": "order_code_preorder",
+      "value": "DEMO-PREORDER",
+      "type": "string",
+      "description": "An accepted preorder that has no courier voucher yet."
+    },
+    {
+      "key": "order_code_fees",
+      "value": "DEMO-FEES",
+      "type": "string",
+      "description": "An open order that includes a fee breakdown (handling fee, Skroutz loyalty points discount, installments fee and plus user fee)."
+    },
+    {
+      "key": "order_code_replacement",
+      "value": "DEMO-REPLACEMENT",
+      "type": "string",
+      "description": "An accepted order that is a replacement for a previously returned item."
+    },
+    {
+      "key": "order_code_replaced",
+      "value": "DEMO-REPLACED",
+      "type": "string",
+      "description": "An open order that was replaced by a newer order (i.e. the original order in a return/replacement flow)."
+    },
+    {
+      "key": "order_code_return",
+      "value": "DEMO-RETURN",
+      "type": "string",
+      "description": "An accepted order that includes return tracking info (`returns` array with `return_uuid` and `tracking_ids` per item)."
+    }
+  ],
+  "item": [
+    {
+      "name": "Orders",
+      "description": "Each request targets the order in an `order_code_*` collection variable, one per sandbox order, chosen by the state the request needs: `order_code_open` (`DEMO-OPEN`) to accept or reject, and `order_code_accepted` (`DEMO-ACCEPTED`) for what follows acceptance. Every other demo order has its own `order_code_*` variable too, described in the collection's Variables tab. Sandbox orders are safe to call as often as you like and change nothing. To act on your own orders, set these variables to their codes, which arrive in the order webhook events and show in the merchants panel.",
+      "item": [
+        {
+          "name": "Retrieve a single order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_open}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_open}}"
+              ]
+            },
+            "description": "Includes `accept_options` and `reject_options` while the order can be accepted or rejected. Targets `order_code_open` (`DEMO-OPEN`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#retrieve-a-single-order)"
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a single order with pickup options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}?action_options=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}"
+              ],
+              "query": [
+                {
+                  "key": "action_options",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Also includes `reschedule_options` and `relocate_options`. Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#retrieve-a-single-order)"
+          },
+          "response": []
+        },
+        {
+          "name": "Accept a single order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_open}}/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_open}}",
+                "accept"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup_location\": \"{{order_pickup_location}}\",\n  \"pickup_window\": \"{{order_pickup_window}}\",\n  \"number_of_parcels\": {{order_number_of_parcels}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the first pickup location and window and number of parcels in the order's `accept_options`, saved by retrieving the order. Targets `order_code_open` (`DEMO-OPEN`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#accept-a-single-order)"
+          },
+          "response": []
+        },
+        {
+          "name": "Reschedule a single order's pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/reschedule_pickup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "reschedule_pickup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reschedule_date\": \"{{order_reschedule_date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the first date in the order's `reschedule_options` (tomorrow when it lists none), saved by retrieving the order. Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#reschedule-a-single-orders-pickup)"
+          },
+          "response": []
+        },
+        {
+          "name": "Relocate a single order's pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/relocate_pickup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "relocate_pickup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup_location\": \"{{order_relocate_location}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the first location in the order's `relocate_options`, saved by retrieving the order. Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#relocate-a-single-orders-pickup)"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject a single order (line items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_open}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_open}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"line_items\": [\n    {\n      \"id\": \"{{order_line_item_id}}\",\n      \"reason_id\": {{order_reject_reason_id}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Rejects the order's first line item with the first reason in its `reject_options` that needs no `available_quantity`, saved by retrieving the order. Add more `line_items` to reject more. Targets `order_code_open` (`DEMO-OPEN`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#reject-a-single-order)"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject a single order (other reason)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_open}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_open}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason_other\": \"Our store is closed for personal reasons\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Targets `order_code_open` (`DEMO-OPEN`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#reject-a-single-order)"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload receipt/invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/invoices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "invoices"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "invoice_file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Choose the file for `invoice_file` in the Body tab. Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#upload-receiptinvoice)"
+          },
+          "response": []
+        },
+        {
+          "name": "Upload credit invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/credit_invoices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "credit_invoices"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "credit_invoice_file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Choose the file for `credit_invoice_file` in the Body tab. Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#upload-credit-invoice)"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark order as ready for dispatch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/set_as_ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "set_as_ready"
+              ]
+            },
+            "description": "Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#mark-order-as-ready-for-dispatch-set-as-ready)"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark order as not ready",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_accepted}}/set_as_not_ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_accepted}}",
+                "set_as_not_ready"
+              ]
+            },
+            "description": "Targets `order_code_accepted` (`DEMO-ACCEPTED`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#mark-order-as-not-ready)"
+          },
+          "response": []
+        },
+        {
+          "name": "Request the voucher for a preorder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_preorder}}/request_voucher",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_preorder}}",
+                "request_voucher"
+              ]
+            },
+            "description": "Targets `order_code_preorder` (`DEMO-PREORDER`), an order in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#request-the-voucher-for-a-preorder-early-dispatch)"
+          },
+          "response": []
+        },
+        {
+          "name": "File a compensation request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_return}}/compensation_requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_return}}",
+                "compensation_requests"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "line_items[0][id]",
+                  "value": "{{order_line_item_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "line_items[0][quantity]",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "line_items[0][reason]",
+                  "value": "damaged_packaging",
+                  "type": "text"
+                },
+                {
+                  "key": "line_items[0][at_fault]",
+                  "value": "courier",
+                  "type": "text"
+                },
+                {
+                  "key": "line_items[0][comment]",
+                  "value": "The box arrived crushed on one side",
+                  "type": "text"
+                },
+                {
+                  "key": "line_items[0][product_images][]",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "line_items[0][packaging_images][]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Files for the order's first line item, saved by retrieving the order. Choose the image files in the Body tab. Add more `line_items[N][...]` fields for more line items. Targets `order_code_return` (`DEMO-RETURN`), the demo order whose products came back, which is what this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#file-a-compensation-request)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

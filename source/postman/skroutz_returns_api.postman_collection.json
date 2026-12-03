@@ -1,0 +1,739 @@
+{
+  "info": {
+    "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e02",
+    "name": "Skroutz Returns API",
+    "description": "Retrieve and handle the returns of your Skroutz Marketplace (Smart Cart) orders.\n\nDocumentation: https://developer.skroutz.gr/smart_cart/returns_api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `ecommerce_api_token` to the API token you generated in the merchants panel for the Ecommerce API (Orders, Returns and Fulfilled by Skroutz). Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.\n\n**Saved values**\n\nRetrieving a return saves the values the other requests need in the environment, as `return_*` variables: the first line item waiting for inspection (else the first with a paid repair offer, else the first), its latest extension date and first extension reason, the first pickup location and window, weight and number of parcels of the `send_missing_part` option, and the first customer video. A request that needs them retrieves its return first when they are missing or belong to another return. To send other values, change them in the environment after retrieving the return.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{ecommerce_api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fills the {{return_*}} values this request uses from its return, with a GET of it,",
+          "// when they are empty or were saved for another return. \"Retrieve a single return\" saves",
+          "// them too. To send other values, change them in the environment after that GET.",
+          "const used = (JSON.stringify(pm.request.toJSON()).match(/\\{\\{return_\\w+\\}\\}/g) || [])",
+          "  .map((name) => name.slice(2, -2))",
+          "  .filter((name) => !name.startsWith(\"return_code\")); // the URL's own return code, not a saved value",
+          "const code = (pm.variables.replaceIn(pm.request.url.getPath()).match(/\\/returns\\/([^\\/?]+)/) || [])[1];",
+          "const missing = () => used.filter((name) => !pm.variables.get(name));",
+          "",
+          "if (/\\/returns\\/(\\/|$)/.test(pm.variables.replaceIn(pm.request.url.getPath()))) {",
+          "  console.warn(\"This request has no return code: set the collection variable in its URL to one of your returns.\");",
+          "}",
+          "",
+          "if (!pm.environment.name) {",
+          "  console.warn(\"Select the Skroutz Merchants API environment, so the return's values are saved between requests.\");",
+          "}",
+          "",
+          "if (used.length && code && (pm.environment.get(\"return_saved_for\") !== code || missing().length)) {",
+          "  pm.sendRequest({",
+          "    url: pm.variables.replaceIn(\"{{base_url}}\") + \"/merchants/ecommerce/returns/\" + code + \"\",",
+          "    method: \"GET\",",
+          "    header: {",
+          "      \"Accept\": \"application/vnd.skroutz+json; version=3.0\",",
+          "      \"Authorization\": pm.variables.replaceIn(\"Bearer {{ecommerce_api_token}}\")",
+          "    }",
+          "  }, (err, res) => {",
+          "    if (err || res.code !== 200) {",
+          "      console.error(\"Could not get return \" + code + \" to fill in \" + used.join(\", \"), err || res.status);",
+          "      return;",
+          "    }",
+          "    const record = (res.json() || {}).return;",
+          "    if (!record) {",
+          "      console.error(\"The response for return \" + code + \" has no return.\");",
+          "      return;",
+          "    }",
+          "    save(record, true);",
+          "    if (missing().length) {",
+          "      console.warn(\"Return \" + code + \" offers nothing for \" + missing().join(\", \") +",
+          "                   \": this request does not apply to it in its current state.\");",
+          "    }",
+          "  });",
+          "}",
+          "",
+          "// Sets each value in the environment, for the next requests, and for this run.",
+          "function store(values) {",
+          "  const saved = {};",
+          "  Object.keys(values).forEach((key) => {",
+          "    const value = values[key] === undefined || values[key] === null ? \"\" : String(values[key]);",
+          "    pm.environment.set(key, value);",
+          "    pm.variables.set(key, value);",
+          "    saved[key] = value;",
+          "  });",
+          "  console.log(\"Saved in the environment:\", saved);",
+          "}",
+          "",
+          "function first(list) {",
+          "  return (list || [])[0];",
+          "}",
+          "",
+          "function save(ret) {",
+          "  const missingPart = (ret.handle_options || []).find((o) => o.option === \"send_missing_part\");",
+          "  const delivery = (missingPart && missingPart.delivery) || {};",
+          "  const location = first(delivery.pickup_location);",
+          "  const slot = location && first(location.pickup_window);",
+          "  const items = ret.return_line_items || [];",
+          "  // The first item waiting for inspection, else the first with a paid repair offer, else the first item.",
+          "  const item = items.find((i) => i.inspection) || items.find((i) => i.paid_repair_offer) || first(items);",
+          "  const extension = (item && item.inspection && item.inspection.extension) || {};",
+          "  const video = items.map((i) => first(i.user_videos)).find((v) => v);",
+          "",
+          "  store({",
+          "    return_saved_for: ret.return_code,",
+          "    return_item_id: item && item.id,",
+          "    return_pickup_location: location && location.id,",
+          "    return_pickup_window: slot && slot.id,",
+          "    return_weight: (delivery.weight || {}).min || 1,",
+          "    return_number_of_parcels: first(delivery.number_of_parcels) || 1,",
+          "    // The latest date the inspection can be extended to.",
+          "    return_extension_expires_at: extension.max_expires_at,",
+          "    return_extension_reason: (extension.reasons || []).find((r) => r !== \"other\"),",
+          "    return_video_id: video && video.id",
+          "  });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Saves the {{return_*}} values from a successful GET of a return, for the requests that need them.",
+          "if (pm.request.method === \"GET\" && pm.response.code === 200) {",
+          "  let body = null;",
+          "  try {",
+          "    body = pm.response.json();",
+          "  } catch (e) {",
+          "    // Not JSON, e.g. a video redirect.",
+          "  }",
+          "  if (body && body.return) {",
+          "    if (!pm.environment.name) {",
+          "      console.warn(\"No environment is selected, so the return's values are not saved for the next requests: \" +",
+          "                   \"select the Skroutz Merchants API environment.\");",
+          "    }",
+          "    save(body.return, true);",
+          "  }",
+          "}",
+          "",
+          "// Sets each value in the environment, for the next requests, and for this run.",
+          "function store(values) {",
+          "  const saved = {};",
+          "  Object.keys(values).forEach((key) => {",
+          "    const value = values[key] === undefined || values[key] === null ? \"\" : String(values[key]);",
+          "    pm.environment.set(key, value);",
+          "    pm.variables.set(key, value);",
+          "    saved[key] = value;",
+          "  });",
+          "  console.log(\"Saved in the environment:\", saved);",
+          "}",
+          "",
+          "function first(list) {",
+          "  return (list || [])[0];",
+          "}",
+          "",
+          "function save(ret) {",
+          "  const missingPart = (ret.handle_options || []).find((o) => o.option === \"send_missing_part\");",
+          "  const delivery = (missingPart && missingPart.delivery) || {};",
+          "  const location = first(delivery.pickup_location);",
+          "  const slot = location && first(location.pickup_window);",
+          "  const items = ret.return_line_items || [];",
+          "  // The first item waiting for inspection, else the first with a paid repair offer, else the first item.",
+          "  const item = items.find((i) => i.inspection) || items.find((i) => i.paid_repair_offer) || first(items);",
+          "  const extension = (item && item.inspection && item.inspection.extension) || {};",
+          "  const video = items.map((i) => first(i.user_videos)).find((v) => v);",
+          "",
+          "  store({",
+          "    return_saved_for: ret.return_code,",
+          "    return_item_id: item && item.id,",
+          "    return_pickup_location: location && location.id,",
+          "    return_pickup_window: slot && slot.id,",
+          "    return_weight: (delivery.weight || {}).min || 1,",
+          "    return_number_of_parcels: first(delivery.number_of_parcels) || 1,",
+          "    // The latest date the inspection can be extended to.",
+          "    return_extension_expires_at: extension.max_expires_at,",
+          "    return_extension_reason: (extension.reasons || []).find((r) => r !== \"other\"),",
+          "    return_video_id: video && video.id",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "return_code_pending",
+      "value": "DEMO-RETURN",
+      "type": "string",
+      "description": "A return with a single returning line item, courier tracking ids and a returning address."
+    },
+    {
+      "key": "return_code_review",
+      "value": "DEMO-RETURN-REVIEW",
+      "type": "string",
+      "description": "A return of a faulty product, waiting for your review."
+    },
+    {
+      "key": "return_code_inspection",
+      "value": "DEMO-RETURN-INSPECTION",
+      "type": "string",
+      "description": "A return of a faulty product, waiting for your inspection."
+    },
+    {
+      "key": "return_code_missing_part",
+      "value": "DEMO-RETURN-MISSING-PART",
+      "type": "string",
+      "description": "A return of a product with a missing part, waiting for your review, which you can send the part for."
+    },
+    {
+      "key": "return_code_returning",
+      "value": "DEMO-RETURN-RETURNING",
+      "type": "string",
+      "description": "A return on its way back to you."
+    },
+    {
+      "key": "return_code_ship_back",
+      "value": "DEMO-RETURN-SHIP-BACK",
+      "type": "string",
+      "description": "A return of a faulty product whose paid repair offer the customer answered, waiting for you to send it back."
+    },
+    {
+      "key": "return_code",
+      "value": "",
+      "type": "string",
+      "description": "One of your own returns, for the customer video requests, which no demo return supports."
+    }
+  ],
+  "item": [
+    {
+      "name": "Returns",
+      "description": "Each request targets the return in a `return_code_*` collection variable, one per sandbox return, chosen by the state the request needs: `return_code_review` (`DEMO-RETURN-REVIEW`) to handle a review, `return_code_missing_part` (`DEMO-RETURN-MISSING-PART`) to send a missing part, `return_code_returning` (`DEMO-RETURN-RETURNING`) to confirm that a return arrived, `return_code_inspection` (`DEMO-RETURN-INSPECTION`) for inspections and `return_code_ship_back` (`DEMO-RETURN-SHIP-BACK`) to send the product back. No sandbox return has customer videos, so those requests use `return_code`: set it to one of your returns. Line item ids, dates and pickup options come from the `return_*` environment values that retrieving the return saves. To act on your own returns, set the variables to their codes.",
+      "item": [
+        {
+          "name": "Retrieve a single return",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_review}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_review}}"
+              ]
+            },
+            "description": "Targets `return_code_review` (`DEMO-RETURN-REVIEW`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#retrieve-a-single-return)"
+          },
+          "response": []
+        },
+        {
+          "name": "Handle a return: approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_review}}/handle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_review}}",
+                "handle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"option\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Take `option` from the return's `handle_options`. Targets `return_code_review` (`DEMO-RETURN-REVIEW`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#handle-a-return-waiting-for-review)"
+          },
+          "response": []
+        },
+        {
+          "name": "Handle a return: not faulty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_review}}/handle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_review}}",
+                "handle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"option\": \"not_faulty\",\n  \"comment\": \"The product works according to its specifications.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Targets `return_code_review` (`DEMO-RETURN-REVIEW`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#handle-a-return-waiting-for-review)"
+          },
+          "response": []
+        },
+        {
+          "name": "Handle a return: send missing part",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_missing_part}}/handle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_missing_part}}",
+                "handle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"option\": \"send_missing_part\",\n  \"pickup_location\": \"{{return_pickup_location}}\",\n  \"cargo\": false,\n  \"pickup_window\": \"{{return_pickup_window}}\",\n  \"weight\": {{return_weight}},\n  \"number_of_parcels\": {{return_number_of_parcels}},\n  \"items_description\": \"Mounting accessories\",\n  \"delivery_reason\": \"Sending the missing part\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the first pickup location and window, minimum weight and first number of parcels of the `send_missing_part` option in the return's `handle_options`, saved by retrieving the return. Only a review of a `missing_part` return offers it. Targets `return_code_missing_part` (`DEMO-RETURN-MISSING-PART`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#handle-a-return-waiting-for-review)"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm that a return arrived",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_returning}}/set_delivered",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_returning}}",
+                "set_delivered"
+              ]
+            },
+            "description": "Targets `return_code_returning` (`DEMO-RETURN-RETURNING`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#confirm-that-a-return-arrived)"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit a service inspection: repairable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_inspection}}/service_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_inspection}}",
+                "service_inspection"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "item",
+                  "value": "{{return_item_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "option",
+                  "value": "under_warranty_repairable",
+                  "type": "text"
+                },
+                {
+                  "key": "service_report_file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "comment",
+                  "value": "The charging port was replaced and the tablet tested for 2 hours.",
+                  "type": "text"
+                },
+                {
+                  "key": "additional_attachments[]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "For the return's first item waiting for inspection, saved by retrieving the return. Take `option` from the item's `inspection.options`. Choose the files in the Body tab. Targets `return_code_inspection` (`DEMO-RETURN-INSPECTION`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#submit-the-service-inspection-of-an-item)"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit a service inspection: unrepairable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_inspection}}/service_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_inspection}}",
+                "service_inspection"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "item",
+                  "value": "{{return_item_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "option",
+                  "value": "under_warranty_unrepairable",
+                  "type": "text"
+                },
+                {
+                  "key": "in_stock",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Targets `return_code_inspection` (`DEMO-RETURN-INSPECTION`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#submit-the-service-inspection-of-an-item)"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit a service inspection: paid repair offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_inspection}}/service_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_inspection}}",
+                "service_inspection"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "item",
+                  "value": "{{return_item_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "option",
+                  "value": "no_warranty_repairable",
+                  "type": "text"
+                },
+                {
+                  "key": "paid_repair_offer",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "service_report_file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "comment",
+                  "value": "The charging port is damaged by liquid, which the warranty does not cover. The repair costs 85 € and takes 10 working days.",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Sends the `comment` to the customer as the store's offer to repair the product at their cost, when the item's `no_warranty_repairable` option says `paid_repair_offer_available: true`. Choose the service report in the Body tab. Targets `return_code_inspection` (`DEMO-RETURN-INSPECTION`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#offer-a-paid-repair-and-send-the-product-back)"
+          },
+          "response": []
+        },
+        {
+          "name": "Extend the inspection deadline of an item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_inspection}}/extend_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_inspection}}",
+                "extend_inspection"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{return_item_id}}\",\n  \"expires_at\": \"{{return_extension_expires_at}}\",\n  \"extension_reason\": \"{{return_extension_reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Extends to the latest date the item's `inspection.extension` allows (`max_expires_at`), with its first reason, saved by retrieving the return. Targets `return_code_inspection` (`DEMO-RETURN-INSPECTION`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#extend-the-inspection-deadline-of-an-item)"
+          },
+          "response": []
+        },
+        {
+          "name": "Extend the inspection deadline of an item (other reason)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_inspection}}/extend_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_inspection}}",
+                "extend_inspection"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{return_item_id}}\",\n  \"expires_at\": \"{{return_extension_expires_at}}\",\n  \"extension_reason\": \"other\",\n  \"extension_comment\": \"The service center of the manufacturer is closed for inventory until the 8th.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Targets `return_code_inspection` (`DEMO-RETURN-INSPECTION`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#extend-the-inspection-deadline-of-an-item)"
+          },
+          "response": []
+        },
+        {
+          "name": "Send the product back",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code_ship_back}}/ship_back",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code_ship_back}}",
+                "ship_back"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"{{return_item_id}}\",\n  \"repaired\": true,\n  \"note\": \"The charging port was replaced. Your tablet is on its way.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Once the customer replied to your paid repair offer: `repaired: true` after the repair, `false` when the customer declined it. For the return's item with a `paid_repair_offer`, saved by retrieving the return. Targets `return_code_ship_back` (`DEMO-RETURN-SHIP-BACK`), a return in the state this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#offer-a-paid-repair-and-send-the-product-back)"
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a customer video",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code}}/videos/{{return_video_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code}}",
+                "videos",
+                "{{return_video_id}}"
+              ]
+            },
+            "description": "The return's first customer video, saved by retrieving the return. Redirects to the video's player page. No sandbox return supports this request: set `return_code` to one of your returns first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#retrieve-a-customer-video)"
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a customer video thumbnail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/returns/{{return_code}}/videos/{{return_video_id}}/thumbnail",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "returns",
+                "{{return_code}}",
+                "videos",
+                "{{return_video_id}}",
+                "thumbnail"
+              ]
+            },
+            "description": "The return's first customer video, saved by retrieving the return. Redirects to the thumbnail image. No sandbox return supports this request: set `return_code` to one of your returns first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/returns_api/#retrieve-a-customer-video)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

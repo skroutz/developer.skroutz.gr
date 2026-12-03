@@ -1,0 +1,273 @@
+{
+  "info": {
+    "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e03",
+    "name": "Skroutz Fulfilled by Skroutz API",
+    "description": "Manage your Fulfilled by Skroutz products, purchase orders and suppliers. These requests act on your shop's real data: there is no sandbox for this API.\n\nDocumentation: https://developer.skroutz.gr/smart_cart/fbs_api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `ecommerce_api_token` to the API token you generated in the merchants panel for the Ecommerce API (Orders, Returns and Fulfilled by Skroutz). Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{ecommerce_api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "purchase_order_code",
+      "value": "",
+      "type": "string",
+      "description": "The `code` of one of your purchase orders, from Retrieve purchase orders or Create a purchase order. Empty: set it before the request that uses it."
+    },
+    {
+      "key": "supplier_id",
+      "value": "",
+      "type": "string",
+      "description": "The `id` of one of your suppliers, from Retrieve suppliers. Empty: set it before the requests that use it."
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Retrieve products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "products"
+              ]
+            },
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#products)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Purchase Orders",
+      "item": [
+        {
+          "name": "Retrieve purchase orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "purchase_orders"
+              ]
+            },
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a purchase order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "purchase_orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "For the supplier in `supplier_id`. Change `expected_date` and the line items to your own first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a purchase order's line items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "purchase_orders",
+                "{{purchase_order_code}}",
+                "line_items"
+              ]
+            },
+            "description": "For the purchase order in `purchase_order_code`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "Retrieve suppliers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "suppliers"
+              ]
+            },
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "suppliers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update a supplier",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "fbs",
+                "suppliers",
+                "{{supplier_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "For the supplier in `supplier_id`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

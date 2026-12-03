@@ -1,0 +1,137 @@
+{
+  "info": {
+    "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e05",
+    "name": "Skroutz Products API",
+    "description": "Update the stock, price and availability of your products in batches. These requests act on your shop's real data: there is no sandbox for this API. Run \"Validate batch payload\" first to check a payload without applying it.\n\nDocumentation: https://developer.skroutz.gr/products/api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `products_api_token` to the API token you generated in the merchants panel for the Products API. Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{products_api_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "batch_id",
+      "value": "",
+      "type": "string",
+      "description": "The `id` Batch update products returns. Empty: set it before Batch status."
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Validate batch payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/products/batch/validations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "products",
+                "batch",
+                "validations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Checks the payload without applying it.\n\n[Docs](https://developer.skroutz.gr/products/api/#validate-batch-payload)"
+          },
+          "response": []
+        },
+        {
+          "name": "Batch update products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/products/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "products",
+                "batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Returns the batch `id`; put it in the `batch_id` variable to check its status.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-update-products)"
+          },
+          "response": []
+        },
+        {
+          "name": "Batch status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "products",
+                "batch",
+                "{{batch_id}}",
+                "status"
+              ]
+            },
+            "description": "For the batch in `batch_id`: set it to the `id` Batch update products returned first.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-status)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
