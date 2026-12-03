@@ -1151,6 +1151,16 @@ An open order without a courier or courier voucher that will be picked up by the
 
 <%= render_recording :merchants_ecommerce_orders_demo_store_pickup %>
 
+#### DEMO-CARGO-FAST-PICKUP
+
+A new order for a cargo fast pickup. Trying to accept it would return an error.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/orders/DEMO-CARGO-FAST-PICKUP
+</pre>
+
+<%= render_recording :merchants_ecommerce_orders_demo_cargo_fast_pickup %>
+
 #### DEMO-FEES
 
 An open order that includes a fee breakdown (handling fee, Skroutz loyalty points discount, installments fee and plus user fee).
