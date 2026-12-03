@@ -893,8 +893,10 @@ refused with a `429 Too Many Requests` for 30 minutes. One request can carry sev
 
 #### Sandbox
 
-Compensation requests for the [demo orders](#test-requests-sandbox) answer `200 { "success": true }`
-without filing anything, and without a `compensation_request_id`.
+A compensation request for a [demo order](#test-requests-sandbox) is checked as for a real order in
+the same state, and files nothing. Only `DEMO-RETURN`, whose products came back, can be compensated:
+a valid request for it answers `200 { "success": true }`, without a `compensation_request_id`.
+Every other demo order is refused with `not_eligible`.
 
 
 ## Error handling
@@ -1060,6 +1062,10 @@ The following d​emo order codes​ are available on production for testing rea
 
 > It is safe to issue "accept" and "reject" API calls for the following demo order codes multiple times for testing,
 > since no actions on them would persist any data.
+>
+> The demo orders check every request as a real order in the same state would: an action the order does not allow,
+> or a parameter it does not accept (a pickup location or window, a reschedule date, a rejection's available quantity,
+> an invoice file type or size, a compensation request's line items), gets the same error a real order would return.
 
 #### DEMO-OPEN
 
@@ -1194,6 +1200,7 @@ An open order that was replaced by a newer order (i.e. the original order in a r
 #### DEMO-RETURN
 
 An accepted order that includes return tracking info (`returns` array with `return_uuid` and `tracking_ids` per item).
+It is the demo order to [file a compensation request](#file-a-compensation-request) for.
 
 <pre class="terminal">
   GET /merchants/ecommerce/orders/DEMO-RETURN
