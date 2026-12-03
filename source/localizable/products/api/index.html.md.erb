@@ -38,6 +38,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/products/batch \
   -H 'Content-Type: application/json; charset=utf-8'
 </pre>
 
+<%= partial 'partials/postman_collection', locals: { collection: 'skroutz_products_api', token: 'products_api_token', sandbox: false } %>
+
 ## Endpoints
 
 

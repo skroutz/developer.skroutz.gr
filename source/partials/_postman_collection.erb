@@ -1,0 +1,25 @@
+### Postman collection
+
+Try every endpoint of this API from [Postman](https://www.postman.com/) without writing any code.
+Download the collection and the environment, and import both into Postman:
+
+* <a href="/postman/<%= collection %>.postman_collection.json" download><i class="fa fa-download"></i> Postman collection</a>
+* <a href="/postman/skroutz_merchants.postman_environment.json" download><i class="fa fa-download"></i> Postman environment</a>, shared by all merchant API collections
+
+Select the **Skroutz Merchants API** environment and set its `<%= token %>` to your **API token**.
+Every request sends it in the `Authorization` header, along with the required `Accept` header.
+Each API scope has its own token, and its own variable in the environment: `ecommerce_api_token`
+for the Orders, Returns and FBS APIs and `products_api_token` for the Products API.
+
+<% if sandbox %>
+The requests start out on the [demo codes](#test-requests-sandbox), which are safe to call as many times as you like.
+Change the collection's variables to act on your own records.
+<% else %>
+> <i class="fa fa-exclamation-triangle"></i>
+> There is no sandbox for this API: the requests act on your shop's real data.
+<% end %>
+<% if defined?(retrieve) && retrieve %>
+
+Send **<%= retrieve %>** first: it saves into the environment what the other requests send, such as
+line item ids and pickup options, so they work without copying ids by hand.
+<% end %>

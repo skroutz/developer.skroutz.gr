@@ -40,6 +40,8 @@ curl -X GET https://<%= settings.api_domain %>/merchants/ecommerce/returns/R-111
   -H 'Authorization: Bearer your_access_token_here'
 </pre>
 
+<%= partial 'partials/postman_collection', locals: { collection: 'skroutz_returns_api', token: 'ecommerce_api_token', sandbox: true, retrieve: 'Retrieve a single return' } %>
+
 ## Endpoints
 
 ### Retrieve a single return
