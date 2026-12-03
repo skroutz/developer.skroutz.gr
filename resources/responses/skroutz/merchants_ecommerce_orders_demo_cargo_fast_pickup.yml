@@ -1,0 +1,229 @@
+---
+:request:
+  :url: https://api.skroutz.gr/merchants/ecommerce/orders/DEMO-CARGO-FAST-PICKUP
+  :headers:
+    :accept: application/vnd.skroutz+json; version=3.0
+    :authorization: Bearer n4_92SD9EAEkwDfgiYZHiWwSdJlmA5q-_H3FQ6iYZ3jcMynhbpLEe3QvZxrvO0D-8ZYYD2n_wOBexdn9B0NYGQ==
+  :verb: :get
+:response:
+  :status: 200
+  :headers:
+    Date: Thu, 24 Jun 2021 15:01:26 GMT
+    Connection: keep-alive
+    Content-Length: 5786
+    Server: h2o (Debian)
+    Content-Type: application/json; charset=utf-8
+    X-Meta-Client-Id: 27951bdf06a65ea4
+    Cache-Control: no-cache
+    X-Request-Id: 989369834
+    X-Runtime: 0.021923
+    X-App: as103_ssl
+    X-Varnish: 989369834
+    Age: 0
+    Via: 1.1 varnish (Varnish/5.0)
+    X-Origin: lb2
+    X-Cache: MISS
+    X-Cached: skroutz miss(0)
+  :body: '{
+  "order": {
+    "code": "DEMO-CARGO-FAST-PICKUP",
+    "state": "open",
+    "customer": {
+      "id": "user1234",
+      "first_name": "John",
+      "last_name": "Doe",
+      "address": {
+        "street_name": "Πανεπιστημίου",
+        "street_number": "4",
+        "zip": "12345",
+        "city": "Αθήνα",
+        "region": "Αττικής",
+        "pickup_from_collection_point": false,
+        "floor": "1ος όροφος"
+      }
+    },
+    "invoice": false,
+    "invoice_document": "receipt",
+    "uploaded_invoice_file": null,
+    "comments": "Παράδοση στο γραφείο",
+    "courier": "CourierCenter",
+    "courier_voucher": null,
+    "courier_tracking_codes": [],
+    "line_items": [
+      {
+        "id": "aVr7aVneQ0",
+        "shop_uid": "405753",
+        "shop_variation_uid": "40575312-14",
+        "product_name": "Adidas Perormance Badge of Sport Swimsuit PS/GS",
+        "quantity": 2,
+        "size": {
+          "label": "Ηλικία",
+          "value": "14 χρονών",
+          "shop_value": "12-14",
+          "shop_variation_uid": "40575312-14",
+          "ean": "1234567890321"
+        },
+        "unit_price": 17.99,
+        "total_price": 35.98,
+        "price_includes_vat": true,
+        "ean": "1234567890123",
+        "serial_numbers": null,
+        "tags": [
+          "plus_deal",
+          "price_optimizer"
+        ]
+      },
+      {
+        "id": "krlnmMnQ1w",
+        "shop_uid": "10",
+        "product_name": "Smartphone 123",
+        "quantity": 2,
+        "unit_price": 100,
+        "total_price": 200,
+        "price_includes_vat": true,
+        "serial_numbers": null,
+        "tags": [
+          "coupon_deal"
+        ]
+      },
+      {
+        "id": "g1E7K4n6aK",
+        "shop_uid": "768",
+        "product_name": "AIR OPTIX COLORS MHNIAIOI",
+        "quantity": 2,
+        "unit_price": 25.5,
+        "total_price": 51,
+        "price_includes_vat": true,
+        "extra_info": "Χρώμα: Πράσινο\\nΒαθμοί SPH: -6.50",
+        "serial_numbers": null,
+        "tags": [
+          "two_plus_deal"
+        ]
+      }
+    ],
+    "created_at": "2026-12-02T12:41:20+02:00",
+    "expires_at": "2026-12-03T12:41:20+02:00",
+    "dispatch_until": "2026-12-04T12:41:20+02:00",
+    "express": false,
+    "fulfilled_by_skroutz": false,
+    "fbs_delivery_note": null,
+    "fbs_delivery_note_url": null,
+    "number_of_parcels": null,
+    "pickup_window": null,
+    "pickup_address": null,
+    "paid_by_user": true,
+    "payment_method": "card",
+    "accept_options": {
+      "number_of_parcels": [
+        1
+      ],
+      "pickup_location": [
+        {
+          "id": "aVr7aVneQ0",
+          "label": "Πανεπιστημίου 2, Τ.Κ. 12345, Αθήνα, Αττική",
+          "pickup_window": [
+            {
+              "id": "20261202T1500-20261202T1800",
+              "label": "15:00 - 18:00, Τετ 02/12/26"
+            },
+            {
+              "id": "20261203T1000-20261203T1200",
+              "label": "10:00 - 12:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261203T1200-20261203T1500",
+              "label": "12:00 - 15:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261203T1500-20261203T1800",
+              "label": "15:00 - 18:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261204T1000-20261204T1200",
+              "label": "10:00 - 12:00, Παρ 04/12/26"
+            }
+          ]
+        },
+        {
+          "id": "krlnmMnQ1w",
+          "label": "Σταδίου 1, Τ.Κ. 12345, Αθήνα, Αττική",
+          "pickup_window": [
+            {
+              "id": "20261202T1500-20261202T1800",
+              "label": "15:00 - 18:00, Τετ 02/12/26"
+            },
+            {
+              "id": "20261203T1000-20261203T1200",
+              "label": "10:00 - 12:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261203T1200-20261203T1500",
+              "label": "12:00 - 15:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261203T1500-20261203T1800",
+              "label": "15:00 - 18:00, Πέμ 03/12/26"
+            },
+            {
+              "id": "20261204T1000-20261204T1200",
+              "label": "10:00 - 12:00, Παρ 04/12/26"
+            }
+          ]
+        }
+      ],
+      "pickup_window": [
+        {
+          "id": 1,
+          "label": "15:00 - 18:00, Τετ 02/12/26"
+        },
+        {
+          "id": 2,
+          "label": "10:00 - 12:00, Πέμ 03/12/26"
+        },
+        {
+          "id": 3,
+          "label": "12:00 - 15:00, Πέμ 03/12/26"
+        },
+        {
+          "id": 4,
+          "label": "15:00 - 18:00, Πέμ 03/12/26"
+        },
+        {
+          "id": 5,
+          "label": "10:00 - 12:00, Παρ 04/12/26"
+        }
+      ]
+    },
+    "reject_options": {
+      "line_item_rejection_reasons": [
+        {
+          "id": 1,
+          "label": "Εκτός αποθέματος στο κατάστημα ή στον προμηθευτή",
+          "requires_available_quantity": false
+        },
+        {
+          "id": 2,
+          "label": "Λάθος καταχωρημένη τιμή(ες)",
+          "requires_available_quantity": false
+        },
+        {
+          "id": 4,
+          "label": "Περιορισμένα τεμάχια",
+          "requires_available_quantity": true
+        },
+        {
+          "id": 5,
+          "label": "To προϊόν καταργήθηκε",
+          "requires_available_quantity": false
+        },
+        {
+          "id": 6,
+          "label": "Λάθος ταξινόμηση προϊόντος",
+          "requires_available_quantity": false
+        }
+      ]
+    },
+    "store_pickup": false,
+    "fees": {}
+  }
+}'
