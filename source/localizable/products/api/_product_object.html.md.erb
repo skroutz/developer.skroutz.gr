@@ -6,6 +6,7 @@ Name                     | Type    | Required | Description
 `quantity`               | Integer | Yes      | Available quantity of the product
 `enabled`                | Boolean | Yes      | Whether the product is available for purchase
 `price`                  | Integer | Yes      | Product price in cents (e.g., 1050 for €10.50)
+`availability`           | String  | No       | The product's availability, 1 to 100 characters, as you write it in your XML feed. See [Availability](#availability)
 `variations`             | Array   | No       | Array of [product variation objects](#variation-object)
 
 #### Variation object
@@ -16,3 +17,4 @@ Name                     | Type    | Required | Description
 `quantity`               | Integer | Yes      | Available quantity of the variation
 `enabled`                | Boolean | Yes      | Whether the variation is available for purchase
 `price`                  | Integer | Yes      | Variation price in cents (e.g., 1050 for €10.50)
+`availability`           | String  | No       | The variation's availability, 1 to 100 characters, as you write it in your XML feed. See [Availability](#availability)

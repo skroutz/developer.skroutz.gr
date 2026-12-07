@@ -45,8 +45,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/products/batch \
 
 ### Batch update products
 
-Update multiple products and their variations in a single request. You can update availability (enabled), 
-price, and quantity for up to **500 products** per request.
+Update multiple products and their variations in a single request. You can update whether they are
+enabled, their price, their quantity and their availability for up to **500 products** per request.
 
 <pre class="terminal">
   POST /merchants/products/batch
@@ -86,7 +86,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/products/batch \
         "product_id": "ABC123",
         "quantity": 10,
         "enabled": true,
-        "price": 2999
+        "price": 2999,
+        "availability": "Available from 1 to 3 days"
       },
       {
         "product_id": "DEF456",
@@ -177,7 +178,7 @@ An unknown or malformed `id` will result in a `404 Not Found`.
 |-----------|------|-------------|
 | `product_id` | String | The product's identifier, as submitted in the batch request |
 | `status` | String | `in_progress`, `success`, `no_change`, or `failure` |
-| `message` | String | Present when `status` is `failure`, describes the reason the update failed |
+| `message` | String | When `status` is `failure`, describes the reason the update failed. With any other status, it may say that the [availability](#availability) sent was not applied, or that the product has a different one |
 | `executed_at` | String | When the product update was executed, `null` while `in_progress` |
 | `variations` | Array | One entry per variation declared for this product, with the same shape as a result object (`variation_id` instead of `product_id`, no nested `variations`) |
 
@@ -257,6 +258,21 @@ When field types don't match expected types:
   ]
 }', 'javascript' %>
 
+#### Invalid Availability Length (400 Bad Request)
+
+When an `availability` is blank or longer than 100 characters:
+
+<%= render_code '{
+  "errors": [
+    {
+      "code": "invalid_format",
+      "messages": [
+        "Product ABC123: Field \'availability\' must be 1 to 100 characters long"
+      ]
+    }
+  ]
+}', 'javascript' %>
+
 #### Batch Size Exceeded (400 Bad Request)
 
 When the batch contains more than 500 products:
@@ -303,3 +319,30 @@ Or when the shop's XML is being processed:
 ## Product object attributes appendix
 
 <%= partial 'localizable/products/api/product_object' %>
+
+#### Availability
+
+`availability` is optional, for products and variations. Leave it out, or send `null`, to keep the
+current availability.
+
+Send the availability text as you write it in the `availability` field of your
+[XML feed](/products/xml_feed#availability), for example `Available from 1 to 3 days`. Spaces at its
+start and end are ignored. <%= settings.site_name.capitalize %> applies it only when it already
+recognises that text as one of its availabilities; otherwise the availability is not applied.
+
+For products you added manually in the merchant panel, the availability must also be one the panel
+offers for that product. `Available up to 12 days` is offered only to shops and categories eligible
+for it. Product sizes have no availability of their own: a size's availability is never applied,
+and its result has the first message below unless it matches the product's availability.
+
+When an availability is not applied, the rest of the update (`enabled`, `price`, `quantity`) still is.
+For an enabled product, the product or variation result in the [batch status](#batch-status) can
+have one of these messages, whatever its `status`:
+
+Availability is not supported for this product and was not applied
+: The availability is not one <%= settings.site_name.capitalize %> recognises, or not one this
+  product can have. If nothing else changed, the `status` is `no_change`.
+
+The product has a different availability than the one requested, because of its stock or other rules
+: The availability was applied, but the product shows another one. For example, a product with
+  a `quantity` of `0` is out of stock, whatever availability you send.
