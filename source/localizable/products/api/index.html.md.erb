@@ -99,7 +99,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/products/batch \
             "variation_id": "DEF456-SMALL",
             "quantity": 3,
             "enabled": true,
-            "price": 4999
+            "price": 4999,
+            "availability": "In stock"
           },
           {
             "variation_id": "DEF456-LARGE",
@@ -142,7 +143,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/products/batch/validat
         "product_id": "ABC123",
         "quantity": 10,
         "enabled": true,
-        "price": 2999
+        "price": 2999,
+        "availability": "Available from 1 to 3 days"
       }
     ]
   }'
@@ -346,3 +348,68 @@ Availability is not supported for this product and was not applied
 The product has a different availability than the one requested, because of its stock or other rules
 : The availability was applied, but the product shows another one. For example, a product with
   a `quantity` of `0` is out of stock, whatever availability you send.
+
+##### Example
+
+The batch below sends four availabilities:
+
+- `ABC123` sends one <%= settings.site_name.capitalize %> recognises, and it is applied;
+- `GHI789` keeps its quantity and price, and sends `Ships tomorrow`, an availability
+  <%= settings.site_name.capitalize %> does not recognise, so nothing changes;
+- `JKL012` sends `In stock` with a `quantity` of `0`, so the product is out of stock;
+- `DEF456` changes its price, and its variation `DEF456-SMALL` sends an availability that is not
+  recognised, so the variation is left as it was.
+
+<pre class="terminal">
+curl -X POST https://<%= settings.api_domain %>/merchants/products/batch \
+  -H 'Accept: application/vnd.<%= settings.site_name %>+json; version=3.0' \
+  -H 'Content-Type: application/json; charset=utf-8' \
+  -H 'Authorization: Bearer your_access_token_here' \
+  -d '{
+    "data": [
+      {
+        "product_id": "ABC123",
+        "quantity": 10,
+        "enabled": true,
+        "price": 2999,
+        "availability": "Available from 4 to 6 days"
+      },
+      {
+        "product_id": "GHI789",
+        "quantity": 7,
+        "enabled": true,
+        "price": 1590,
+        "availability": "Ships tomorrow"
+      },
+      {
+        "product_id": "JKL012",
+        "quantity": 0,
+        "enabled": true,
+        "price": 899,
+        "availability": "In stock"
+      },
+      {
+        "product_id": "DEF456",
+        "quantity": 5,
+        "enabled": true,
+        "price": 4799,
+        "variations": [
+          {
+            "variation_id": "DEF456-SMALL",
+            "quantity": 3,
+            "enabled": true,
+            "price": 4999,
+            "availability": "Next week"
+          }
+        ]
+      }
+    ]
+  }'
+</pre>
+
+Its [batch status](#batch-status) then has these results:
+
+<%= render_recording :merchants_products_batch_status_availability %>
+
+To send an availability for a variation and keep the product's, leave `availability` out of the product
+and send it only in the variation, as `DEF456-SMALL` does above.

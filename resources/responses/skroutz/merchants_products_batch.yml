@@ -11,6 +11,7 @@
         :quantity: 10
         :enabled: true
         :price: 2999
+        :availability: Available from 1 to 3 days
       - :product_id: DEF456
         :quantity: 5
         :enabled: true
@@ -20,6 +21,7 @@
             :quantity: 3
             :enabled: true
             :price: 4999
+            :availability: In stock
           - :variation_id: DEF456-LARGE
             :quantity: 2
             :enabled: true
