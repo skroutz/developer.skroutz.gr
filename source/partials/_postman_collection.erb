@@ -11,6 +11,9 @@ Every request sends it in the `Authorization` header, along with the required `A
 Each API scope has its own token, and its own variable in the environment: `ecommerce_api_token`
 for the Orders, Returns and FBS APIs and `products_api_token` for the Products API.
 
+Each request also lists the errors it can return and when each one happens, and saves each one as an example
+response with the status and body the API sends.
+
 <% if sandbox %>
 The requests start out on the [demo codes](#test-requests-sandbox), which are safe to call as many times as you like.
 Change the collection's variables to act on your own records.
