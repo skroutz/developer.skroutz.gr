@@ -11,6 +11,7 @@
       :quantity: 10
       :enabled: true
       :price: 2999
+      :availability: Available from 1 to 3 days
 :response:
   :status: 200
   :headers:
