@@ -35,6 +35,7 @@
 | `pickup_address`         | String                                               |                                                                                                                                                              | Pickup location address                                                                                                                                                                                                                                                          |
 | `set_as_ready_required`  | Boolean                                              |                                                                                                                                                              | `true` if the shop requires explicit [set-as-ready](/smart_cart/orders_api/#mark-order-as-ready-for-dispatch-set-as-ready) (voucher download does not auto-mark as ready). `false` for shops with default behavior.                                                               |
 | `is_ready_for_dispatch`  | Boolean                                              |                                                                                                                                                              | `true` if the order has been marked as ready for dispatch. `false` otherwise.                                                                                                                                                                                                    |
+| `actions_required`       | Array                                                |                                                                                                                                                              | [What the merchant still has to do for the order](#actions-required) (always present, empty array when there is nothing)                                                                                                                                                         |
 | `number_of_parcels`      | Integer                                              |                                                                                                                                                              | Number of parcels                                                                                                                                                                                                                                                                |
 | `replacements`           | Array                                                |                                                                                                                                                              | [Replacement suborders](#replacements) (optional, omitted when no replacements exist)                                                                                                                                                                                            |
 | `replaced`               | String                                               |                                                                                                                                                              | [Replaced suborder code](#replaced) (optional, omitted when this order is not a replacement)                                                                                                                                                                                     |
@@ -202,6 +203,38 @@ Name                                                    | Type    | Description
 `compensation_requests[_].line_items[_].state`          | String  | `pending`, `approved` or `rejected`
 `compensation_requests[_].line_items[_].compensation_amount` | Float | The amount approved for the whole quantity, in euros. Present only once approved
 `compensation_requests[_].line_items[_].rejection_reason`    | String | Why the line item was rejected. Present only once rejected
+
+#### Actions required
+
+What the merchant still has to do for the order, one entry per action. Always present, and an empty
+array when there is nothing to do. For now it lists the documents that Skroutz has requested for the
+order and are still waiting to be uploaded, the same orders as the "Missing invoices" listing of the
+merchants' panel. Steps with fields of their own (`accept_options`, `set_as_ready_required`) are not
+repeated here.
+
+Name                                          | Type   | Value                                 | Description
+--------------------------------------------- | ------ | ------------------------------------- | ---------------------------------------------------
+`actions_required[_].type`                    | String | `upload_document`                     | The action. New types may be added, so ignore the ones you do not handle
+`actions_required[_].details`                 | Object |                                       | What is specific to the action
+`actions_required[_].details.document_type`   | String | `receipt`, `invoice`, `credit_invoice` | The document to upload: a [receipt or invoice](/smart_cart/orders_api#upload-receiptinvoice), or a [credit invoice](/smart_cart/orders_api#upload-credit-invoice)
+`actions_required[_].details.requested_at`    | Date String in format<br> `YYYY-MM-DDTHH:MM:SS+HH:M` | | When the document was requested
+`actions_required[_].details.upload_until`    | Date String in format<br> `YYYY-MM-DD` |           | The date the upload is due: a shop that still misses the document on that date may be deactivated. `null` for receipts, which have no such date
+
+An entry leaves the list when its document is uploaded, or when it is no longer needed. Each such
+change is sent to the [orders webhook](/smart_cart/orders_webhook#order-updates) as an order update.
+
+~~~ json
+"actions_required": [
+  {
+    "type": "upload_document",
+    "details": {
+      "document_type": "invoice",
+      "requested_at": "2026-03-02T10:15:00+02:00",
+      "upload_until": "2026-03-09"
+    }
+  }
+]
+~~~
 
 #### Invoice document
 
