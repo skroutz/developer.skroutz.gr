@@ -336,6 +336,8 @@ curl -X POST https://<%= settings.api_domain %>/merchants/ecommerce/orders/19112
 
 To upload the receipt/invoice of the order, you need to set the `invoice_file` param with the contents of the document.
 
+An order that waits for this document lists it in its [`actions_required`](#actions-required).
+
 <pre class="terminal">
   POST /merchants/ecommerce/orders/:code/invoices
 </pre>
@@ -357,6 +359,7 @@ To upload the credit invoice of the order, you need to set the `credit_invoice_f
 
 A credit invoice is expected for orders that were cancelled, returned, partially returned or returned to sender
 after a fiscal document had already been issued for them.
+An order that waits for one lists it in its [`actions_required`](#actions-required).
 
 <pre class="terminal">
   POST /merchants/ecommerce/orders/:code/credit_invoices
