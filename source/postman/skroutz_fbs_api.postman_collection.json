@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e03",
     "name": "Skroutz Fulfilled by Skroutz API",
-    "description": "Manage your Fulfilled by Skroutz products, purchase orders and suppliers. These requests act on your shop's real data: there is no sandbox for this API.\n\nDocumentation: https://developer.skroutz.gr/smart_cart/fbs_api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `ecommerce_api_token` to the API token you generated in the merchants panel for the Ecommerce API (Orders, Returns and Fulfilled by Skroutz). Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.",
+    "description": "Manage your Fulfilled by Skroutz products, purchase orders and suppliers. These requests act on your shop's real data: there is no sandbox for this API.\n\nDocumentation: https://developer.skroutz.gr/smart_cart/fbs_api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `ecommerce_api_token` to the API token you generated in the merchants panel for the Ecommerce API (Orders, Returns and Fulfilled by Skroutz). Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.\n\n**Errors**\n\nEach request's saved examples are the errors it can return, with the status and body the API sends: an `errors` array, one entry per `code` with its `messages`, or no body for some statuses, like a `429`. A request's description lists its own errors and when each happens. Every request can also return:\n\n- `401` Missing or unknown access token: No `Authorization: Bearer` header, or a token that does not exist (revoked, mistyped).\n- `401` Expired access token: The token has expired, e.g. after a new API key was generated, which expires the previous one at once.\n- `403` Token without the ecommerce scope: A valid token whose scope does not cover merchants_ecommerce (e.g. a token issued for another API).\n- `401` Shop not registered for ecommerce: The token's client does not belong to a shop, or the shop is not registered for (or eligible to) Skroutz Marketplace.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -57,7 +57,148 @@
             },
             "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#products)"
           },
-          "response": []
+          "response": [
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/products",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "products"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/products",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "products"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/products",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "products"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/products",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "products"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -88,7 +229,148 @@
             },
             "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
           },
-          "response": []
+          "response": [
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Create a purchase order",
@@ -125,9 +407,970 @@
                 }
               }
             },
-            "description": "For the supplier in `supplier_id`. Change `expected_date` and the line items to your own first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
+            "description": "For the supplier in `supplier_id`. Change `expected_date` and the line items to your own first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)\n\n**Errors**\n\n- `400` Missing expected_date: The request has no expected_date (or it is empty).\n- `400` Expected date not a date: The expected_date is not a valid YYYY-MM-DD date (e.g. tomorrow or 2026-02-30). Every line item passed its checks.\n- `400` Missing line items: The request has no line_items, an empty array, or line items that are not objects.\n- `400` Missing supplier_id: The request has no supplier_id.\n- `400` Invalid supplier_id: The supplier_id is not the id of one of the shop's suppliers (as returned by Retrieve suppliers), e.g. a malformed one (abc-123) or a number.\n- `400` Product does not exist: A product_uid does not match any product of the shop.\n- `400` Product not eligible for FBS: A product exists but cannot be stored at the Skroutz warehouse, with one or more reasons per product: e.g. no barcode, not visible or not matched on Skroutz, not sold through ecommerce, a category FBS does not support, fragile material, too heavy, assortments, inactive stock, or a barcode used by several products of the purchase order.\n- `400` Product size not eligible: A product of a sized category is sent without its size, or a product_uid written as uid|size names a size the product does not have or that cannot be registered (Product requires size, Product size invalid, ...).\n- `400` Invalid expected_quantity: A line item's expected_quantity is missing, zero, negative, or does not start with a positive whole number.\n- `400` Invalid storage_conditions: A line item's storage_conditions is missing or not one of 0, 1, 2, 3.\n- `400` Invalid keep_serial_numbers: A line item's keep_serial_numbers is missing or not true/false.\n- `400` Invalid has_expiration_date: A line item's has_expiration_date is missing or not true/false.\n- `400` Several line item errors: Several line items fail; all their problems come back at once, grouped by product. Within a product, the product checks come first, then expected_quantity, storage_conditions, keep_serial_numbers, has_expiration_date.\n- `400` Expected date not a working day: The expected_date falls on a weekend or a public holiday.\n- `400` Expected date too early: The expected_date is earlier than the first date the warehouse can receive it (depends on today, the daily cutoff hour and working days).\n- `401` Shop not eligible for FBS purchase orders: The shop is not set up for FBS purchase orders yet (e.g. it has no FBS supplier).\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "400 Missing expected_date",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Missing purchase order expected_date\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Expected date not a date",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Fill in the expected date.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing line items",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Missing line items information\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing supplier_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Missing supplier ID\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid supplier_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Invalid supplier ID\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Product does not exist",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: The product does not exist on skroutz\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Product not eligible for FBS",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: Products without barcodes are not supported on FBS\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Product size not eligible",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781|XL: Product size invalid\",\n        \"Product 52781|XL: Product size is missing and should be included in the XML\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid expected_quantity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: Invalid expected_quantity value\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid storage_conditions",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: Invalid storage_conditions value\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid keep_serial_numbers",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: Invalid keep_serial_numbers value\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid has_expiration_date",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: Invalid has_expiration_date value\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Several line item errors",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Product 52781: The product does not exist on skroutz\",\n        \"Product 52781: Invalid storage_conditions value\",\n        \"Product 52782: Invalid expected_quantity value\",\n        \"Product 52782: Invalid has_expiration_date value\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Expected date not a working day",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"The expected date must be a working day.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Expected date too early",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"The warehouse cannot receive the purchase order before 2026-12-09\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not eligible for FBS purchase orders",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Shop not authorized to place FBS purchase orders\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"expected_date\": \"2022-09-22\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"line_items\": [\n    {\n      \"product_uid\": \"52781\",\n      \"expected_quantity\": 8,\n      \"keep_serial_numbers\": true,\n      \"has_expiration_date\": false,\n      \"storage_conditions\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Retrieve a purchase order's line items",
@@ -153,9 +1396,232 @@
                 "line_items"
               ]
             },
-            "description": "For the purchase order in `purchase_order_code`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)"
+            "description": "For the purchase order in `purchase_order_code`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#purchase-orders)\n\n**Errors**\n\n- `401` Purchase order of another shop: The purchase order exists but belongs to another shop.\n- `404` Purchase order not found: No purchase order has the code in the URL.\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "401 Purchase order of another shop",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Invalid purchase order\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Purchase order not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/purchase_orders/{{purchase_order_code}}/line_items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "purchase_orders",
+                    "{{purchase_order_code}}",
+                    "line_items"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"purchase_order_error\",\n      \"messages\": [\n        \"Invalid purchase order\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -186,7 +1652,148 @@
             },
             "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
           },
-          "response": []
+          "response": [
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Create a supplier",
@@ -223,9 +1830,346 @@
                 }
               }
             },
-            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)\n\n**Errors**\n\n- `400` Name can't be blank: The name is missing or empty.\n- `400` Required fields missing: The request has none of the required fields name, address, city and zip_code.\n- `400` Code already taken: Another supplier of the shop already has this code (also when code is omitted and the shop already has a supplier without a code).\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "400 Name can't be blank",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Name can't be blank\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Required fields missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Name can't be blank\",\n        \"Address can't be blank\",\n        \"City can't be blank\",\n        \"Zip code can't be blank\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Code already taken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Code has already been taken\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"xjvKD5Xr51\",\n  \"code\": \"supplier_code\",\n  \"name\": \"supplier_name\",\n  \"address\": \"supplier_address\",\n  \"city\": \"Athens\",\n  \"area\": \"Attica\",\n  \"zip_code\": \"42200\",\n  \"phone\": \"1234567890\",\n  \"tax_number\": \"1234567890\",\n  \"email\": \"info@randomsupplier.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "Update a supplier",
@@ -263,9 +2207,451 @@
                 }
               }
             },
-            "description": "For the supplier in `supplier_id`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)"
+            "description": "For the supplier in `supplier_id`: set it to one of yours first.\n\n[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)\n\n**Errors**\n\n- `400` Missing supplier_id: The supplier id in the URL is blank (only reachable with a whitespace segment such as /suppliers/%20).\n- `400` Invalid supplier_id: The supplier id in the URL is not an id handed out by this API for this shop, e.g. a malformed one (abc-123).\n- `400` Required field blank: The update sets name, address, city or zip_code to an empty value; each one gets its own message (e.g. Address can't be blank).\n- `400` Code already taken: The update sets a code that another supplier of the shop already has.\n- `404` Supplier not found: The id is not one of this shop's suppliers (e.g. a deleted supplier).\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "400 Missing supplier_id",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Missing supplier_id\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Invalid supplier_id",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Invalid supplier_id\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Required field blank",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Name can't be blank\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Code already taken",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"supplier_error\",\n      \"messages\": [\n        \"Code has already been taken\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown access token",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired access token",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Shop not registered for ecommerce",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"EcommerceMerchantUnauthorized\",\n      \"messages\": [\n        \"Unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the ecommerce scope",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Supplier not found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/ecommerce/fbs/suppliers/{{supplier_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "ecommerce",
+                    "fbs",
+                    "suppliers",
+                    "{{supplier_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address\": \"Another Address\",\n  \"email\": \"newmail@newmail.gr\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"RecordNotFound\",\n      \"messages\": [\n        \"Couldn't find Fbs::Supplier with 'id'=1234\"\n      ]\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     }

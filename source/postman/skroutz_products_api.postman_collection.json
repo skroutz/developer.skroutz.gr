@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3f0c1d2e-6a7b-4c8d-9e0f-1a2b3c4d5e05",
     "name": "Skroutz Products API",
-    "description": "Update the stock, price and availability of your products in batches. These requests act on your shop's real data: there is no sandbox for this API. Run \"Validate batch payload\" first to check a payload without applying it.\n\nDocumentation: https://developer.skroutz.gr/products/api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `products_api_token` to the API token you generated in the merchants panel for the Products API. Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.",
+    "description": "Update the stock, price and availability of your products in batches. These requests act on your shop's real data: there is no sandbox for this API. Run \"Validate batch payload\" first to check a payload without applying it.\n\nDocumentation: https://developer.skroutz.gr/products/api/\n\n**Setup**\n\n1. Import this collection and the `Skroutz Merchants API` environment (`skroutz_merchants.postman_environment.json`).\n2. Select the environment and set `products_api_token` to the API token you generated in the merchants panel for the Products API. Each API has its own token, and creating a new one expires the previous one.\n3. Every request sends it as a Bearer token, with the `Accept: application/vnd.skroutz+json; version=3.0` header the API requires.\n\n**Errors**\n\nEach request's saved examples are the errors it can return, with the status and body the API sends: an `errors` array, one entry per `code` with its `messages`, or no body for some statuses, like a `429`. A request's description lists its own errors and when each happens. Every request can also return:\n\n- `401` Missing or unknown token: The Authorization header is missing, not a Bearer token, or the token does not exist (e.g. mistyped).\n- `401` Expired token: The token has expired, e.g. after a new API token was generated, which expires the previous one at once.\n- `403` Token without the products scope: The token is valid but was not issued for the Products API (e.g. a Smart Cart / FBS token).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -62,9 +62,725 @@
                 }
               }
             },
-            "description": "Checks the payload without applying it.\n\n[Docs](https://developer.skroutz.gr/products/api/#validate-batch-payload)"
+            "description": "Checks the payload without applying it.\n\n[Docs](https://developer.skroutz.gr/products/api/#validate-batch-payload)\n\n**Errors**\n\n- `400` Data is not an array: The body has no data, an empty data array, data that is not an array, or an array without objects.\n- `400` Missing product_id: A product has no product_id (its other fields are then not checked, its variations are).\n- `400` Missing variation_id: A variation has no variation_id (its other fields are then not checked).\n- `400` Missing required field: A product or variation lacks quantity, enabled or price (null and empty string count as missing).\n- `400` Field has invalid type: A field has the wrong type: product_id/variation_id/availability not a string, quantity/price not a whole number (digit strings are accepted), enabled not true/false (\"true\"/\"false\" strings in any case are accepted).\n- `400` Price out of range: A product or variation price (in cents) is below 1 or above 99999999.\n- `400` Negative quantity: A product or variation quantity is negative.\n- `400` Availability length: A product or variation availability is empty, only spaces, or longer than 100 characters.\n- `400` Variations is not an array: A product's variations is an object (with variation fields) instead of an array.\n- `400` Several payload errors: Several items are invalid; every problem in the payload is listed in one response.\n- `400` Batch size exceeded: data holds more than 500 products (checked only once every item is valid).\n- `429` Rate limit exceeded: After 10 valid requests to this endpoint within 60 seconds by the same shop owner, every further valid request is refused for 30 minutes. Invalid payloads are not counted and get their own error instead.\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "400 Data is not an array",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Expected an array of product updates.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing product_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'product_id'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing variation_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'variation_id'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing required field",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Missing required field 'quantity'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Field has invalid type",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'price' has invalid type\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Price out of range",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'price' must be between 1 and 99999999\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Negative quantity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'quantity' must be 0 or a positive number\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Availability length",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'availability' must be 1 to 100 characters long\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Variations is not an array",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"The variations field must be an array\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Several payload errors",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'product_id'\",\n        \"Product ABC123: Missing required field 'quantity'\",\n        \"Variation DEF456-RED: Field 'enabled' has invalid type\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Batch size exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_batch_size\",\n      \"messages\": [\n        \"Batch size exceeds the maximum limit of 500.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the products scope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "429 Rate limit exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/validations",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "validations"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         },
         {
           "name": "Batch update products",
@@ -100,9 +816,851 @@
                 }
               }
             },
-            "description": "Returns the batch `id`; put it in the `batch_id` variable to check its status.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-update-products)"
+            "description": "Returns the batch `id`; put it in the `batch_id` variable to check its status.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-update-products)\n\n**Errors**\n\n- `400` Data is not an array: The body has no data, an empty data array, data that is not an array, or an array without objects.\n- `400` Missing product_id: A product has no product_id (its other fields are then not checked, its variations are).\n- `400` Missing variation_id: A variation has no variation_id (its other fields are then not checked).\n- `400` Missing required field: A product or variation lacks quantity, enabled or price (null and empty string count as missing).\n- `400` Field has invalid type: A field has the wrong type: product_id/variation_id/availability not a string, quantity/price not a whole number (digit strings are accepted), enabled not true/false (\"true\"/\"false\" strings in any case are accepted).\n- `400` Price out of range: A product or variation price (in cents) is below 1 or above 99999999.\n- `400` Negative quantity: A product or variation quantity is negative.\n- `400` Availability length: A product or variation availability is empty, only spaces, or longer than 100 characters.\n- `400` Variations is not an array: A product's variations is an object (with variation fields) instead of an array.\n- `400` Several payload errors: Several items are invalid; every problem in the payload is listed in one response.\n- `400` Batch size exceeded: data holds more than 500 products (checked only once every item is valid).\n- `422` Shop in invalid state: The shop is quarantined.\n- `422` XML scan in progress: Skroutz is processing the shop's XML feed right now.\n- `422` Something went wrong: An unexpected server error happened while queueing the updates; retry later.\n- `429` Rate limit exceeded: After 10 accepted batch requests within 60 seconds by the same shop owner, every further one is refused for 30 minutes. Invalid payloads and shop state errors are not counted and get their own error instead.\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "400 Data is not an array",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Expected an array of product updates.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing product_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'product_id'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing variation_id",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'variation_id'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing required field",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Missing required field 'quantity'\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Field has invalid type",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'price' has invalid type\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Price out of range",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'price' must be between 1 and 99999999\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Negative quantity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'quantity' must be 0 or a positive number\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Availability length",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Product ABC123: Field 'availability' must be 1 to 100 characters long\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Variations is not an array",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"The variations field must be an array\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Several payload errors",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_format\",\n      \"messages\": [\n        \"Missing required field 'product_id'\",\n        \"Product ABC123: Missing required field 'quantity'\",\n        \"Variation DEF456-RED: Field 'enabled' has invalid type\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Batch size exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_batch_size\",\n      \"messages\": [\n        \"Batch size exceeds the maximum limit of 500.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Missing or unknown token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the products scope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Shop in invalid state",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_shop_state\",\n      \"messages\": [\n        \"Shop is not in a valid state to perform this action.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 XML scan in progress",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"invalid_shop_state\",\n      \"messages\": [\n        \"We are currently scanning your XML. Please try again later.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Something went wrong",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"products_error\",\n      \"messages\": [\n        \"Something went wrong! Please try again!\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "429 Rate limit exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json; charset=utf-8"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"data\": [\n    {\n      \"product_id\": \"ABC123\",\n      \"quantity\": 10,\n      \"enabled\": true,\n      \"price\": 2999\n    },\n    {\n      \"product_id\": \"DEF456\",\n      \"quantity\": 5,\n      \"enabled\": true,\n      \"price\": 4999,\n      \"variations\": [\n        {\n          \"variation_id\": \"DEF456-SMALL\",\n          \"quantity\": 3,\n          \"enabled\": true,\n          \"price\": 4999\n        },\n        {\n          \"variation_id\": \"DEF456-LARGE\",\n          \"quantity\": 2,\n          \"enabled\": true,\n          \"price\": 5499\n        }\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         },
         {
           "name": "Batch status",
@@ -127,9 +1685,221 @@
                 "status"
               ]
             },
-            "description": "For the batch in `batch_id`: set it to the `id` Batch update products returned first.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-status)"
+            "description": "For the batch in `batch_id`: set it to the `id` Batch update products returned first.\n\n[Docs](https://developer.skroutz.gr/products/api/#batch-status)\n\n**Errors**\n\n- `404` Batch not found: The id is malformed, unknown, or belongs to another shop.\n- `422` Something went wrong: An unexpected server error happened while reading the batch; retry later.\n- `429` Rate limit exceeded: After 60 status requests within 60 seconds by the same shop owner, every further request is refused for 30 minutes.\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
-          "response": []
+          "response": [
+            {
+              "name": "401 Missing or unknown token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"unauthorized\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Expired token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Unauthorized\",\n      \"messages\": [\n        \"invalid_token :: token has expired\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Token without the products scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"Forbidden\",\n      \"messages\": [\n        \"insufficient_scope\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Batch not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"not_found\",\n      \"messages\": [\n        \"Batch not found.\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Something went wrong",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"code\": \"products_error\",\n      \"messages\": [\n        \"Something went wrong! Please try again!\"\n      ]\n    }\n  ]\n}"
+            },
+            {
+              "name": "429 Rate limit exceeded",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/vnd.skroutz+json; version=3.0"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/merchants/products/batch/{{batch_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "merchants",
+                    "products",
+                    "batch",
+                    "{{batch_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         }
       ]
     }
