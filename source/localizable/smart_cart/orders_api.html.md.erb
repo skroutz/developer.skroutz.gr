@@ -124,8 +124,11 @@ the order has none. Without the parameter, and in order webhooks, the attribute 
   }
 }', 'javascript' %>
 
-Only the relevant attributes are shown above. No webhook is sent when a request is decided: to learn
-the decision, retrieve the order with `compensation_requests=1`.
+Only the relevant attributes are shown above. No webhook is sent for the decision itself: to learn
+it, retrieve the order with `compensation_requests=1`. When line items are approved, Skroutz places a
+[compensation order](#compensation-orders) for them, which is sent to the
+[orders webhook](/smart_cart/orders_webhook#order-updates) as an order update and listed in the order's
+`compensation_orders`.
 
 ### Accept a single order
 
@@ -1222,6 +1225,27 @@ It is the demo order to [file a compensation request](#file-a-compensation-reque
 </pre>
 
 <%= render_recording :merchants_ecommerce_orders_demo_return %>
+
+#### DEMO-COMPENSATED
+
+A cancelled order whose items Skroutz compensated: `compensation_orders` lists the compensation order
+`DEMO-COMPENSATION`, with the line item it pays for.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/orders/DEMO-COMPENSATED
+</pre>
+
+<%= render_recording :merchants_ecommerce_orders_demo_compensated %>
+
+#### DEMO-COMPENSATION
+
+The compensation order of `DEMO-COMPENSATED`: `compensation_for` lists the order it compensates.
+
+<pre class="terminal">
+  GET /merchants/ecommerce/orders/DEMO-COMPENSATION
+</pre>
+
+<%= render_recording :merchants_ecommerce_orders_demo_compensation %>
 
 
 ## Order object attributes appendix
