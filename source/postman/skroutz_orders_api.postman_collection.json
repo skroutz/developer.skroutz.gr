@@ -275,6 +275,18 @@
       "value": "DEMO-RETURN",
       "type": "string",
       "description": "An accepted order that includes return tracking info (`returns` array with `return_uuid` and `tracking_ids` per item)."
+    },
+    {
+      "key": "order_code_compensated",
+      "value": "DEMO-COMPENSATED",
+      "type": "string",
+      "description": "A cancelled order whose items Skroutz compensated: `compensation_orders` lists its compensation order."
+    },
+    {
+      "key": "order_code_compensation",
+      "value": "DEMO-COMPENSATION",
+      "type": "string",
+      "description": "The compensation order of `DEMO-COMPENSATED`: `compensation_for` lists the order it compensates."
     }
   ],
   "item": [
