@@ -41,6 +41,8 @@
 | `replaced`               | String                                               |                                                                                                                                                              | [Replaced suborder code](#replaced) (optional, omitted when this order is not a replacement)                                                                                                                                                                                     |
 | `returns`                | Array                                                |                                                                                                                                                              | [Return tracking info](#returns) (optional, omitted when no returns exist)                                                                                                                                                                                                       |
 | `compensation_requests`  | Array                                                |                                                                                                                                                              | [Compensation requests](#compensation-requests) (only included when the order is fetched with `?compensation_requests=1`)                                                                                                                                                                                      |
+| `compensation_orders`    | Array                                                |                                                                                                                                                              | [Compensation orders](#compensation-orders) that pay the shop for items of this order (optional, omitted when the order has none)                                                                                                                                                |
+| `compensation_for`       | Array                                                |                                                                                                                                                              | [The orders a compensation order compensates](#compensation-for) (optional, only on a compensation order)                                                                                                                                                                        |
 | `custom`                 | String                                               | `[GIFT-WRAP]`, `[RETURN-FROM-SERVICE]`, `[RETURN-AS-IS]`                                                                                                     | Additional order info, `GIFT-WRAP` when gift wrap is requested, `RETURN-FROM-SERVICE` order is created to return items after service check is completed, `RETURN-AS-IS` order is created to return back to the user the same items you received as return, DO NOT send new items |
 | `payment_method`         | String                                               | `card`, `cash_on_delivery`, `loan`, `bank_transfer`, `iris`, `wallet`, `edenred`, `revolut`                                                                  | Payment method selected by the customer                                                                                                                                                                                                                                          |
 | `paid_by_user `          | Boolean                                              |                                                                                                                                                              | Whether the payment has been completed successfully by the customer before assigning the order to the shop. (`false` for Cash on Delivery orders)                                                                                                                                |
@@ -203,6 +205,56 @@ Name                                                    | Type    | Description
 `compensation_requests[_].line_items[_].state`          | String  | `pending`, `approved` or `rejected`
 `compensation_requests[_].line_items[_].compensation_amount` | Float | The amount approved for the whole quantity, in euros. Present only once approved
 `compensation_requests[_].line_items[_].rejection_reason`    | String | Why the line item was rejected. Present only once rejected
+
+#### Compensation orders
+
+When Skroutz compensates the shop for items of an order, for example when a
+[compensation request](/smart_cart/orders_api#file-a-compensation-request) is approved, it places a
+**compensation order** that pays the shop for those items. Present only when the order has one
+or more compensation orders, oldest first: partial compensations add up, so an order may have several.
+A compensation order that is cancelled is no longer listed.
+
+Each new compensation order is sent to the [orders webhook](/smart_cart/orders_webhook#order-updates) as
+an order update of the order it compensates, while the order's state stays as it was. A compensation
+order does not by itself mean that the items will not come back: Skroutz may also compensate items that
+were returned.
+
+Name                                                       | Type    | Description
+---------------------------------------------------------- | ------- | ---------------------------------------------------
+`compensation_orders[_].code`                              | String  | The order code of the compensation order
+`compensation_orders[_].created_at`                        | String  | When the compensation order was placed, in ISO 8601
+`compensation_orders[_].line_items[_].id`                  | String  | The `id` of the compensated line item, as in this order's `line_items`
+`compensation_orders[_].line_items[_].quantity`            | Integer | The quantity compensated
+`compensation_orders[_].line_items[_].compensation_amount` | Float   | The amount paid for that quantity, in euros
+
+Only this order's line items are listed: when a compensation order also compensates items of another
+order of the shop from the same purchase, that order lists them in its own `compensation_orders`.
+
+~~~ json
+"compensation_orders": [
+  {
+    "code": "260310-7654321",
+    "created_at": "2026-03-10T12:30:00+02:00",
+    "line_items": [
+      {
+        "id": "l39vpqzZ1l",
+        "quantity": 2,
+        "compensation_amount": 20.8
+      }
+    ]
+  }
+]
+~~~
+
+#### Compensation for
+
+Present only on a compensation order. A compensation order is not sent to the orders webhook as a new
+order; you can retrieve it with the [orders API](/smart_cart/orders_api#retrieve-a-single-order), with
+the code its compensated order lists in `compensation_orders`.
+
+Name               | Type            | Description
+------------------ | --------------- | ---------------------------------------------------
+`compensation_for` | Array of String | The order codes of the orders it compensates, oldest first. Usually one; more when it compensates items of several orders of the shop from the same purchase
 
 #### Actions required
 
