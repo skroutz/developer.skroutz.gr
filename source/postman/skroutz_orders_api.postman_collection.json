@@ -353,6 +353,32 @@
           "response": []
         },
         {
+          "name": "Retrieve a compensated order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.skroutz+json; version=3.0"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/merchants/ecommerce/orders/{{order_code_compensated}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "merchants",
+                "ecommerce",
+                "orders",
+                "{{order_code_compensated}}"
+              ]
+            },
+            "description": "Includes `compensation_orders`: the compensation orders that pay for items of the order, oldest first, with the line items and amounts each one pays. Targets `order_code_compensated` (`DEMO-COMPENSATED`), a cancelled order with a compensation order. To see a compensation order instead, use `{{order_code_compensation}}` (`DEMO-COMPENSATION`) in the URL: its `compensation_for` lists the orders it compensates.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#compensation-orders)"
+          },
+          "response": []
+        },
+        {
           "name": "Accept a single order",
           "request": {
             "method": "POST",
@@ -770,7 +796,7 @@
                 }
               ]
             },
-            "description": "Files for the order's first line item, saved by retrieving the order. Choose the image files in the Body tab. Add more `line_items[N][...]` fields for more line items. Targets `order_code_return` (`DEMO-RETURN`), the demo order whose products came back, which is what this request needs.\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#file-a-compensation-request)"
+            "description": "Files for the order's first line item, saved by retrieving the order. Choose the image files in the Body tab. Add more `line_items[N][...]` fields for more line items. Targets `order_code_return` (`DEMO-RETURN`), the demo order whose products came back, which is what this request needs. When Skroutz approves line items, it places a compensation order for them, which the order then lists in `compensation_orders` (see \"Retrieve a compensated order\").\n\n[Docs](https://developer.skroutz.gr/smart_cart/orders_api/#file-a-compensation-request)"
           },
           "response": []
         }
