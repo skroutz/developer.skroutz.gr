@@ -1830,11 +1830,11 @@
                 }
               }
             },
-            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)\n\n**Errors**\n\n- `400` Name can't be blank: The name is missing or empty.\n- `400` Required fields missing: The request has none of the required fields name, address, city and zip_code.\n- `400` Code already taken: Another supplier of the shop already has this code (also when code is omitted and the shop already has a supplier without a code).\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
+            "description": "[Docs](https://developer.skroutz.gr/smart_cart/fbs_api/#suppliers)\n\n**Errors**\n\n- `400` Required field blank: The request leaves name, address, city or zip_code missing or empty; each one gets its own message (e.g. Name can't be blank).\n- `400` Required fields missing: The request has none of the required fields name, address, city and zip_code.\n- `400` Code already taken: Another supplier of the shop already has this code (also when code is omitted and the shop already has a supplier without a code).\n\nPlus the authorization errors of every request, in the collection's description. Each one is a saved example of this request, with the body the API sends."
           },
           "response": [
             {
-              "name": "400 Name can't be blank",
+              "name": "400 Required field blank",
               "originalRequest": {
                 "method": "POST",
                 "header": [
