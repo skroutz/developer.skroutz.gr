@@ -84,7 +84,8 @@
       "handling_fee": 1.5,
       "skroutz_coins_fee": 2.0,
       "installments_fee": 3.5,
-      "plus_user_fee": 1.0
+      "plus_user_fee": 1.0,
+      "advertising_fee": 1.2
     },
   }
 }'

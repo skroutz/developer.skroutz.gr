@@ -256,7 +256,7 @@
       "key": "order_code_fees",
       "value": "DEMO-FEES",
       "type": "string",
-      "description": "An open order that includes a fee breakdown (handling fee, Skroutz loyalty points discount, installments fee and plus user fee)."
+      "description": "An open order that includes a fee breakdown (handling fee, Skroutz loyalty points discount, installments fee, plus user fee and advertising fee)."
     },
     {
       "key": "order_code_replacement",
