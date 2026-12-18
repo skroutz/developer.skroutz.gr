@@ -1217,7 +1217,9 @@ An open order that was replaced by a newer order (i.e. the original order in a r
 
 #### DEMO-RETURN
 
-An accepted order that includes return tracking info (`returns` array with `return_uuid` and `tracking_ids` per item).
+An accepted order that includes return tracking info (`returns` array with `return_uuid`, `return_code` and `tracking_ids` per item).
+Its returns' codes are the demo returns `DEMO-RETURN` and `DEMO-RETURN-RETURNING`, which you can
+[retrieve from the Returns API](/smart_cart/returns_api#test-requests-sandbox).
 It is the demo order to [file a compensation request](#file-a-compensation-request) for.
 
 <pre class="terminal">

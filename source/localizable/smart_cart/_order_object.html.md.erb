@@ -186,6 +186,7 @@ Present only when the order has one or more associated returns. Omitted entirely
 Name                           | Type            | Description
 ------------------------------ | --------------- | ---------------------------------------------------
 `returns[_].return_uuid`       | String          | Unique identifier of the return
+`returns[_].return_code`       | String          | The return's code, to [retrieve the return](/smart_cart/returns_api#retrieve-a-single-return) and to match the [returns webhook](/smart_cart/returns_webhook) events. Omitted while the return has no code yet
 `returns[_].tracking_ids`      | Array of String | Courier tracking IDs associated with this return
 
 #### Compensation requests

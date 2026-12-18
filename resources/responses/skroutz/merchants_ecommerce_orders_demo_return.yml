@@ -123,12 +123,14 @@
     "returns": [
       {
         "return_uuid": "KmdDmkl0xb",
+        "return_code": "DEMO-RETURN",
         "tracking_ids": [
           "9WDEE48L66D7Y"
         ]
       },
       {
         "return_uuid": "xWMlznlYJR",
+        "return_code": "DEMO-RETURN-RETURNING",
         "tracking_ids": [
           "94GO8X0Q2PD6J",
           "94GO8X0Q2PD6K"
