@@ -741,6 +741,7 @@ The following demo return codes are available on production for testing reasons.
 #### DEMO-RETURN
 
 A demo return with a single returning line item, courier tracking ids and a returning address.
+It is a return of the demo order `DEMO-RETURN`, which lists it in its `returns`.
 
 <pre class="terminal">
   GET /merchants/ecommerce/returns/DEMO-RETURN
@@ -812,7 +813,7 @@ Sending its item back answers `200` with the same return, unchanged, once `item`
 
 #### DEMO-RETURN-RETURNING
 
-A demo return on its way back to the shop.
+A demo return on its way back to the shop, of the demo order `DEMO-RETURN`, which lists it in its `returns`.
 
 <pre class="terminal">
   GET /merchants/ecommerce/returns/DEMO-RETURN-RETURNING

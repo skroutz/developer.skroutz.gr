@@ -274,7 +274,7 @@
       "key": "order_code_return",
       "value": "DEMO-RETURN",
       "type": "string",
-      "description": "An accepted order that includes return tracking info (`returns` array with `return_uuid` and `tracking_ids` per item)."
+      "description": "An accepted order that includes return tracking info (`returns` array with `return_uuid`, `return_code` and `tracking_ids` per item). Its returns' codes are the demo returns `DEMO-RETURN` and `DEMO-RETURN-RETURNING` of the Returns API."
     },
     {
       "key": "order_code_compensated",
